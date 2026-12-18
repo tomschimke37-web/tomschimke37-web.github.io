@@ -221,7 +221,7 @@
   --acc: #B2456E; --acc-deep: #8A2F52; --acc-soft: #F7DFE8; --on-acc: #FFFFFF; --spark: #E9A8C0;
   --on-dark: #FBF1F4; --on-dark-2: #C9B3BB;
   --serif: "Fraunces", Georgia, serif; --sans: "Jost", system-ui, sans-serif; --hw: 500;
-  --r: 4px; --arch: 999px 999px 4px 4px;
+  --r: 18px; --arch: 999px 999px 26px 26px;
   --shadow: 0 10px 30px -14px rgba(34, 26, 29, .18); --shadow-lift: 0 30px 60px -26px rgba(34, 26, 29, .4);
   --wrap: 1240px;
   --gutter: clamp(20px, 4.5vw, 48px);
@@ -654,7 +654,7 @@ h1, .h2 { font-weight: 500; letter-spacing: -.02em; }
 @keyframes slidein { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
 .lh .lead { margin-top: 28px; max-width: 46ch; }
 .lh .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
-.btn-wa { background: #168A43; color: #fff; box-shadow: 0 14px 30px -16px #168A43; }
+.btn-wa { background: #127A3A; color: #fff; box-shadow: 0 14px 30px -16px #127A3A; }
 .btn-wa:hover { filter: brightness(1.05); }
 .cover { position: relative; justify-self: end; width: min(100%, 470px); animation: rise 1.3s var(--ease) .35s both; }
 .cover img { width: 100%; height: auto; display: block; border-radius: 999px 999px 4px 4px; }
@@ -879,6 +879,58 @@ h1, .h2 { font-weight: 500; letter-spacing: -.02em; }
 .actionbar { grid-template-columns: 1fr 50px 1fr !important; }
 .actionbar .wa-mini { flex: 0 0 50px; height: 50px; align-self: center; width: 50px; padding: 0; background: #25D366; color: #fff; border-radius: 50%; }
 
+/* ---------- Rahmen, Boegen, Leben (nach Emi Nails) ---------- */
+:root { --tint: color-mix(in srgb, var(--acc) 16%, transparent); --fshadow: 0 26px 50px -26px rgba(90, 30, 55, .42), 0 2px 8px rgba(90, 30, 55, .06); }
+.rv { transition-duration: .75s, .85s; transition-delay: calc(var(--i, 0) * 70ms); }
+.rv-img img { transition-duration: 1s, 1.3s; }
+
+/* Bilder in der Preiskarte */
+.mcat-img { display: block; width: fit-content; max-width: 100%; margin: 34px 0 30px; transition: transform .7s var(--ease); }
+.mcat-img.tl { transform: rotate(-1.4deg); }
+.mcat-img.tr { transform: rotate(1.4deg); margin-left: 10px; }
+.mcat-img:hover { transform: rotate(0) translateY(-6px); }
+.mcat-img img { padding: 12px; background: var(--card); border-radius: 30px; box-shadow: 18px 18px 0 var(--tint), var(--fshadow); max-height: min(460px, 62vh); }
+.mcat-img.bogen img { border-radius: 999px 999px 30px 30px; }
+
+/* Galerie */
+.masonry { column-gap: 22px; }
+.masonry button { margin: 0 0 22px; padding: 9px; background: var(--card); border-radius: 26px; box-shadow: var(--fshadow); overflow: visible; transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.masonry button:nth-child(4n+2) { transform: rotate(1deg); }
+.masonry button:nth-child(4n+3) { transform: rotate(-1deg); }
+.masonry button:hover { transform: translateY(-8px) rotate(0); box-shadow: 14px 14px 0 var(--tint), var(--fshadow); }
+.masonry button:hover img { transform: none; }
+.masonry img { border-radius: 18px; }
+.masonry button.bogen img { border-radius: 999px 999px 18px 18px; }
+.masonry button::after { left: 9px; right: 9px; bottom: 9px; border-radius: 0 0 18px 18px; }
+
+/* Portraet */
+.about-l .por img { padding: 12px; background: var(--card); border-radius: 999px 999px 32px 32px; box-shadow: 20px 20px 0 var(--tint), var(--fshadow); transform: rotate(-1.5deg); transition: transform .7s var(--ease); }
+.about-l .por:hover img { transform: rotate(0); }
+.about-l .por figcaption { margin-top: 26px; }
+.quote-l { border-radius: 26px; transform: rotate(-1deg); box-shadow: var(--fshadow); }
+.brands { gap: 16px; background: none; border: 0; }
+.brand-c { background: var(--card); border-radius: 22px; box-shadow: var(--fshadow); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.brand-c:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 12px 12px 0 var(--tint), var(--fshadow); }
+@media (max-width: 700px) { .quote-l { transform: none; } }
+
+/* Seerose, Gutschein, Bewertungskarte */
+.lotus { border-radius: 30px; overflow: hidden; box-shadow: 0 34px 70px -30px rgba(0, 0, 0, .7); }
+.vcard { border-radius: 20px; animation: bob 5s ease-in-out infinite; }
+.vcard:hover { animation-play-state: paused; }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.cover .rate { border-radius: 18px; }
+.cover .rate { animation: bob 6s ease-in-out 1.5s infinite; }
+
+@media (max-width: 700px) {
+  .mcat-img.tl, .mcat-img.tr, .masonry button, .about-l .por img { transform: none !important; }
+  .mcat-img.tr { margin-left: 0; margin-right: 0; }
+  .mcat-img img { box-shadow: 10px 10px 0 var(--tint), var(--fshadow); padding: 8px; border-radius: 22px; }
+  .masonry { columns: 2; column-gap: 12px; } .masonry button { margin-bottom: 12px; padding: 6px; border-radius: 18px; } .masonry img { border-radius: 13px; }
+  .masonry button::after { left: 6px; right: 6px; bottom: 6px; border-radius: 0 0 13px 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .vcard, .cover .rate { animation: none; } }
+@media (max-width: 380px) { .btn { max-width: 100%; white-space: normal; text-align: center; } }
+
 </style>
 </head>
 <body>
@@ -948,7 +1000,7 @@ h1, .h2 { font-weight: 500; letter-spacing: -.02em; }
         <nav class="menu-chips" aria-label="Kategorien"><a href="#k-gesicht">Gesicht</a><a href="#k-extras">Augen &amp; Extras</a><a href="#k-wachs">Warmwachs</a><a href="#k-haende">Hände</a></nav>
         <div class="mcat" id="k-gesicht">
           <div class="mcat-head rv"><div><h3>Gesicht, Hals <em>&amp; Dekolleté</em></h3><p>Das Herzstück bei Linda: gründlich, mit Fachwissen und einer Stunde Ruhe nur für dich.</p></div></div>
-          <figure class="mcat-img rv-img"><img src="img/gesichtsbehandlung-ober-ramstadt.jpg" alt="Linda Loritz bei einer Gesichtsbehandlung im Kosmetikstudio" width="1025" height="683" loading="lazy"></figure>
+          <figure class="mcat-img tl rv-img"><img src="img/gesichtsbehandlung-ober-ramstadt.jpg" alt="Linda Loritz bei einer Gesichtsbehandlung im Kosmetikstudio" width="1025" height="683" loading="lazy"></figure>
           <div class="mi big"><h4>Basisbehandlung<small>ca. 60 Min.</small></h4><span class="p">69,00 €</span><p>Reinigung, Hautdiagnose, Peeling mit dem Frimator, Bedampfen, Ausreinigen, Brauenkorrektur, Wirkstoffkonzentrat, Massage, Maske, Abschlusspflege</p></div>
           <div class="mi big"><h4>Reinigungsbehandlung (Aknereinigung)<small>ca. 45 Min.</small></h4><span class="p">56,00 €</span><p>Reinigung, Hautdiagnose, Peeling, Bedampfen, Ausreinigen, Maske, Abschlusspflege</p></div>
           <div class="mi big"><h4>Spezialbehandlungen<small>ca. 60 Min.</small></h4><span class="p">79 – 139 €</span><p>Wie die Basisbehandlung, aber mit Wirkstoff-Treatments passend zu deinem Hauttyp</p></div>
@@ -956,7 +1008,7 @@ h1, .h2 { font-weight: 500; letter-spacing: -.02em; }
         </div>
         <div class="mcat" id="k-extras">
           <div class="mcat-head rv"><div><h3>Augen <em>&amp; Extras</em></h3><p>Das i-Tüpfelchen – nur in Kombination mit einer Gesichtsbehandlung.</p></div></div>
-          <figure class="mcat-img rv-img"><img src="img/spiegel-kabine.jpg" alt="Spiegel und Behandlungsliege in der Kabine von Beauty and Care" width="500" height="750" loading="lazy"></figure>
+          <figure class="mcat-img bogen tr rv-img"><img src="img/spiegel-kabine.jpg" alt="Spiegel und Behandlungsliege in der Kabine von Beauty and Care" width="500" height="750" loading="lazy"></figure>
           <div class="mgrid">
             <div class="mi"><h4>Wimpernlifting</h4><span class="p">59,00 €</span></div><div class="mi"><h4>Browlifting</h4><span class="p">59,00 €</span></div>
             <div class="mi"><h4>Wimpernwelle</h4><span class="p">34,00 €</span></div><div class="mi"><h4>Wimpern + Brauen färben</h4><span class="p">25,00 €</span></div>
@@ -967,7 +1019,7 @@ h1, .h2 { font-weight: 500; letter-spacing: -.02em; }
         </div>
         <div class="mcat" id="k-wachs">
           <div class="mcat-head rv"><div><h3>Enthaarung mit <em>Warmwachs</em></h3><p>Für glatte Haut – sanft und gründlich.</p></div></div>
-          <figure class="mcat-img rv-img"><img src="img/kabine-kosmetikliege.jpg" alt="Helle Behandlungskabine mit Kosmetikliege" width="1400" height="1399" loading="lazy"></figure>
+          <figure class="mcat-img tl rv-img"><img src="img/kabine-kosmetikliege.jpg" alt="Helle Behandlungskabine mit Kosmetikliege" width="1400" height="1399" loading="lazy"></figure>
           <div class="mgrid">
             <div class="mi"><h4>Achseln</h4><span class="p">24,00 €</span></div><div class="mi"><h4>Bikinizone</h4><span class="p">26,00 €</span></div>
             <div class="mi"><h4>Rücken</h4><span class="p">28,00 €</span></div><div class="mi"><h4>Arme</h4><span class="p">32,00 €</span></div>
@@ -977,7 +1029,7 @@ h1, .h2 { font-weight: 500; letter-spacing: -.02em; }
         </div>
         <div class="mcat" id="k-haende">
           <div class="mcat-head rv"><div><h3>Schöne <em>Hände</em></h3><p>Gepflegte Nägel, weiche Haut – auch klassisch mit Shellac.</p></div></div>
-          <figure class="mcat-img rv-img"><img src="img/manikuere-platz-kosmetik.jpg" alt="Maniküre-Platz im Kosmetikstudio mit Licht vom Fenster" width="1400" height="933" loading="lazy"></figure>
+          <figure class="mcat-img tr rv-img"><img src="img/manikuere-platz-kosmetik.jpg" alt="Maniküre-Platz im Kosmetikstudio mit Licht vom Fenster" width="1400" height="933" loading="lazy"></figure>
           <div class="mi big"><h4>Maniküre Standard<small>ca. 30 Min.</small></h4><span class="p">39,00 €</span><p>Feilen, Nagelhaut entfernen, Polieren, Handpeeling, Pflege</p></div>
           <div class="mi big"><h4>Maniküre Shellac<small>ca. 45 Min.</small></h4><span class="p">49,00 €</span><p>Nägel kürzen, Nagelhaut entfernen, formen, lackieren mit Shellac, Pflege</p></div>
           <div class="mi"><h4>Handpackung</h4><span class="p">10,00 €</span></div>
@@ -1032,7 +1084,7 @@ h1, .h2 { font-weight: 500; letter-spacing: -.02em; }
   <section class="section" id="studio" aria-labelledby="ga-h">
     <div class="wrap">
       <div class="rv"><span class="label">Einblicke</span><h2 class="h2" id="ga-h">Komm <em>rein.</em></h2><p class="lead">Tippe auf ein Bild, um es groß zu sehen.</p></div>
-      <div class="masonry" id="gal"><button type="button" data-cap="Linda am Empfang" data-i="0"><img src="img/empfang-beauty-and-care.jpg" alt="Linda am Empfang – Kosmetikstudio Linda Loritz" width="1400" height="933" loading="lazy"></button><button type="button" data-cap="Wartebereich mit pinken Sesseln" data-i="1"><img src="img/wartebereich-pinke-sessel.jpg" alt="Wartebereich mit pinken Sesseln – Kosmetikstudio Linda Loritz" width="1050" height="1400" loading="lazy"></button><button type="button" data-cap="Behandlungsraum" data-i="2"><img src="img/behandlungsraum-kosmetik.jpg" alt="Behandlungsraum – Kosmetikstudio Linda Loritz" width="1400" height="1399" loading="lazy"></button><button type="button" data-cap="Gesichtsmassage" data-i="3"><img src="img/gesichtsmassage-kosmetikstudio.jpg" alt="Gesichtsmassage – Kosmetikstudio Linda Loritz" width="1025" height="683" loading="lazy"></button><button type="button" data-cap="Kleine Ruheecke" data-i="4"><img src="img/ruheecke-kosmetikstudio.jpg" alt="Kleine Ruheecke – Kosmetikstudio Linda Loritz" width="1400" height="1399" loading="lazy"></button><button type="button" data-cap="Das Studio" data-i="5"><img src="img/studio-raum-beauty-and-care.jpg" alt="Das Studio – Kosmetikstudio Linda Loritz" width="933" height="1400" loading="lazy"></button><button type="button" data-cap="Spiegel mit Buddha" data-i="6"><img src="img/spiegel-buddha-deko.jpg" alt="Spiegel mit Buddha – Kosmetikstudio Linda Loritz" width="500" height="750" loading="lazy"></button><button type="button" data-cap="Beratung am Maniküre-Tisch" data-i="7"><img src="img/manikuere-beratung-linda.jpg" alt="Beratung am Maniküre-Tisch – Kosmetikstudio Linda Loritz" width="933" height="1400" loading="lazy"></button><button type="button" data-cap="Pflegeprodukte" data-i="8"><img src="img/pflegeprodukte-regal.jpg" alt="Pflegeprodukte – Kosmetikstudio Linda Loritz" width="1019" height="1400" loading="lazy"></button><button type="button" data-cap="Frische Handtücher, warme Liege" data-i="9"><img src="img/behandlungsliege-handtuecher.jpg" alt="Frische Handtücher, warme Liege – Kosmetikstudio Linda Loritz" width="1400" height="1399" loading="lazy"></button><button type="button" data-cap="Liebe zum Detail" data-i="10"><img src="img/buddha-deko-studio.jpg" alt="Liebe zum Detail – Kosmetikstudio Linda Loritz" width="750" height="500" loading="lazy"></button><button type="button" data-cap="Linda im Studio" data-i="11"><img src="img/linda-im-studio.jpg" alt="Linda im Studio – Kosmetikstudio Linda Loritz" width="750" height="500" loading="lazy"></button><button type="button" data-cap="Kabine mit Sternenhimmel" data-i="12"><img src="img/kabine-sternenhimmel.jpg" alt="Kabine mit Sternenhimmel – Kosmetikstudio Linda Loritz" width="500" height="750" loading="lazy"></button></div>
+      <div class="masonry" id="gal"><button type="button" data-cap="Linda am Empfang" data-i="0"><img src="img/empfang-beauty-and-care.jpg" alt="Linda am Empfang – Kosmetikstudio Linda Loritz" width="1400" height="933" loading="lazy"></button><button type="button" class=bogen data-cap="Wartebereich mit pinken Sesseln" data-i="1"><img src="img/wartebereich-pinke-sessel.jpg" alt="Wartebereich mit pinken Sesseln – Kosmetikstudio Linda Loritz" width="1050" height="1400" loading="lazy"></button><button type="button" data-cap="Behandlungsraum" data-i="2"><img src="img/behandlungsraum-kosmetik.jpg" alt="Behandlungsraum – Kosmetikstudio Linda Loritz" width="1400" height="1399" loading="lazy"></button><button type="button" data-cap="Gesichtsmassage" data-i="3"><img src="img/gesichtsmassage-kosmetikstudio.jpg" alt="Gesichtsmassage – Kosmetikstudio Linda Loritz" width="1025" height="683" loading="lazy"></button><button type="button" data-cap="Kleine Ruheecke" data-i="4"><img src="img/ruheecke-kosmetikstudio.jpg" alt="Kleine Ruheecke – Kosmetikstudio Linda Loritz" width="1400" height="1399" loading="lazy"></button><button type="button" data-cap="Das Studio" data-i="5"><img src="img/studio-raum-beauty-and-care.jpg" alt="Das Studio – Kosmetikstudio Linda Loritz" width="933" height="1400" loading="lazy"></button><button type="button" data-cap="Spiegel mit Buddha" data-i="6"><img src="img/spiegel-buddha-deko.jpg" alt="Spiegel mit Buddha – Kosmetikstudio Linda Loritz" width="500" height="750" loading="lazy"></button><button type="button" class=bogen data-cap="Beratung am Maniküre-Tisch" data-i="7"><img src="img/manikuere-beratung-linda.jpg" alt="Beratung am Maniküre-Tisch – Kosmetikstudio Linda Loritz" width="933" height="1400" loading="lazy"></button><button type="button" data-cap="Pflegeprodukte" data-i="8"><img src="img/pflegeprodukte-regal.jpg" alt="Pflegeprodukte – Kosmetikstudio Linda Loritz" width="1019" height="1400" loading="lazy"></button><button type="button" data-cap="Frische Handtücher, warme Liege" data-i="9"><img src="img/behandlungsliege-handtuecher.jpg" alt="Frische Handtücher, warme Liege – Kosmetikstudio Linda Loritz" width="1400" height="1399" loading="lazy"></button><button type="button" data-cap="Liebe zum Detail" data-i="10"><img src="img/buddha-deko-studio.jpg" alt="Liebe zum Detail – Kosmetikstudio Linda Loritz" width="750" height="500" loading="lazy"></button><button type="button" data-cap="Linda im Studio" data-i="11"><img src="img/linda-im-studio.jpg" alt="Linda im Studio – Kosmetikstudio Linda Loritz" width="750" height="500" loading="lazy"></button><button type="button" data-cap="Kabine mit Sternenhimmel" data-i="12"><img src="img/kabine-sternenhimmel.jpg" alt="Kabine mit Sternenhimmel – Kosmetikstudio Linda Loritz" width="500" height="750" loading="lazy"></button></div>
     </div>
     <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Bildansicht"><div><img alt=""><p></p></div>
       <button class="x" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pv" type="button" aria-label="Vorheriges Bild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="nx" type="button" aria-label="Nächstes Bild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
