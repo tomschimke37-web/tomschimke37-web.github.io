@@ -23,7 +23,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2317130F'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-style='italic' font-size='30' fill='%23D8B98A' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -165,10 +165,10 @@
 
   --bg: #FAF7F3; --bg2: #F1EAE2; --card: #FFFFFF; --line: #E6DCD0;
   --dark: #17130F; --dark-2: #211B16; --dark-3: #362D26;
-  --ink: #1A1512; --ink-2: #6B5F55;
+  --ink: #1A1512; --ink-2: #534940;
   --acc: #D8B98A; --acc-deep: #7A5A2B; --acc-soft: #F2E6D3; --on-acc: #17130F; --spark: #C98B8B;
   --on-dark: #F7F1E8; --on-dark-2: #BDB0A2;
-  --serif: "Playfair Display", Georgia, serif; --sans: "Inter", system-ui, sans-serif; --hw: 500;
+  --serif: "Literata", Georgia, serif; --sans: "Inter", system-ui, sans-serif; --hw: 500;
   --r: 20px; --arch: 999px 999px 20px 20px;
   --shadow: 0 10px 30px -12px rgba(23, 19, 15, .14); --shadow-lift: 0 28px 54px -22px rgba(23, 19, 15, .38);
   --wrap: 1240px;
@@ -327,7 +327,7 @@ a.chip:hover { border-color: var(--acc); transform: translateY(-1px); }
 
 /* statement */
 .quote-big { font: var(--hw, 500) clamp(32px, 4.5vw, 64px)/1.14 var(--serif); letter-spacing: -0.02em; max-width: 22ch; margin-top: 30px; }
-.quote-big .w { color: var(--ink); opacity: .22; transition: opacity .5s; }
+.quote-big .w { color: var(--ink); opacity: .5; transition: opacity .5s; }
 .quote-big .w.on { opacity: 1; }
 .quote-big .w.hl { color: var(--acc-deep); font-style: italic; background: linear-gradient(var(--acc), var(--acc)) 0 94% / 0 4px no-repeat; transition: background-size .9s var(--ease), opacity .5s; }
 .quote-big .w.hl.on { background-size: 100% 4px; }
@@ -552,7 +552,7 @@ a.chip:hover { border-color: var(--acc); transform: translateY(-1px); }
   .gal { grid-auto-rows: 160px; gap: 10px; }
   .ans { padding-right: 0; }
   .card-row { padding: 22px 20px; }
-  .draft { bottom: 88px; right: 10px; }
+  .draft { position: static; display: block; width: max-content; margin: 18px auto 96px; border-radius: 999px; }
   .foot-grid { grid-template-columns: 1fr; }
   .foot-bottom { flex-direction: column; padding-bottom: 56px; }
   .actionbar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .45s var(--ease); }
@@ -568,7 +568,13 @@ a.chip:hover { border-color: var(--acc); transform: translateY(-1px); }
   .giant { background-size: 100% 100%, 100% 100%; }
 }
 
+/* Kein Bild wird abgeschnitten: ganzes Foto + weicher Hintergrund aus demselben Bild */
+.nc { isolation: isolate; background-color: var(--bg2); }
+.nc::before { content: ""; position: absolute; inset: -30px; z-index: -3; background: var(--nc) center / cover no-repeat; filter: blur(26px) saturate(1.05); opacity: .6; pointer-events: none; }
+.nc > img.ncimg { object-fit: contain !important; }
 
+
+h1, h2, h3, h4, blockquote, em, b, figcaption, .giant { font-optical-sizing: none; font-variation-settings: "opsz" 24; }
 .seal .core { width: 56px; height: 56px; color: var(--acc); }
 .seal .core svg { width: 100%; height: 100%; }
 .place { position: absolute; right: -26px; top: 16%; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; box-shadow: var(--shadow); text-decoration: none; display: flex; align-items: center; gap: 12px; animation: rise 1s var(--ease) 1.05s both; transition: transform .4s var(--ease); }
@@ -964,6 +970,30 @@ window.__EXTRA.push(({ $, reduce }) => {
     sel(0); addEventListener('resize', () => sel(btns.findIndex(b => b.getAttribute('aria-selected') === 'true')));
   });
 
+  /* Kein Bild abschneiden */
+  $$('.arch img').forEach(img => {
+    const arch = img.closest('.arch');
+    const fit = () => { if (!img.naturalWidth) return; const r = img.naturalWidth / img.naturalHeight;
+      arch.style.aspectRatio = r; if (r > .9) arch.style.borderRadius = '28px';
+      Object.assign(img.style, { top: '0', height: '100%', transform: 'none' });
+      const rate = arch.parentElement.querySelector(':scope > .rate');
+      if (rate && r > 1) { const place = () => { arch.style.marginTop = (rate.offsetHeight + 14) + 'px'; rate.style.top = (arch.offsetTop - rate.offsetHeight - 10) + 'px'; }; place(); addEventListener('resize', place); } };
+    img.complete ? fit() : img.addEventListener('load', fit, { once: true });
+    img.dataset.archfit = '1';
+  });
+  $$('img').forEach(img => {
+    if (img.dataset.archfit || getComputedStyle(img).objectFit !== 'cover') return;
+    const p = img.parentElement; img.classList.add('ncimg'); p.classList.add('nc');
+    if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
+    if (getComputedStyle(p).overflow === 'visible') p.style.overflow = 'hidden';
+    const set = () => p.style.setProperty('--nc', `url("${img.currentSrc || img.src}")`);
+    img.complete ? set() : img.addEventListener('load', set, { once: true });
+  });
+  /* Riesen-Schriftzug immer komplett sichtbar */
+  const giant = $('.giant');
+  if (giant) { const fitG = () => { giant.style.fontSize = ''; const avail = giant.clientWidth, need = giant.scrollWidth;
+      if (need > avail) giant.style.fontSize = (parseFloat(getComputedStyle(giant).fontSize) * avail / need * .97) + 'px'; };
+    fitG(); document.fonts && document.fonts.ready.then(fitG); addEventListener('resize', fitG); }
   (window.__EXTRA || []).forEach(f => f({ $, $$, reduce }));
 })();
 
