@@ -177,7 +177,7 @@ footer .last{border-top:1px solid rgba(255,255,255,.16);margin-top:40px;padding-
 .page-head .two{align-items:center}
 .jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .jump a{background:var(--card);border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;text-decoration:none}
-@media(max-width:1060px){
+@media(max-width:1180px){
 .burger{display:block}
 .menu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--cream);padding:14px 20px 24px;flex-direction:column;align-items:stretch;border-bottom:2px solid var(--sage);max-height:calc(100dvh - 84px);overflow:auto}
 .menu.open{display:flex}
@@ -202,3 +202,16 @@ footer{padding-bottom:120px}
 .card>img{width:120px;margin-inline:auto}
 @media(max-width:860px){.hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:22px}.hero .wrap>div:first-child{display:contents}.hero h1{order:1}.hero-art{order:2;align-self:center;width:min(78%,360px);margin-bottom:20px}.hero .in{order:3}.hero .lead{margin-top:0}}
 @media(max-width:860px){.bar{grid-template-columns:repeat(2,minmax(0,1fr))}}.bar .btn{padding:0 8px;min-width:0}
+.recht{max-width:780px}.recht h2{font-size:25px;margin:36px 0 10px}.recht h2:first-child{margin-top:0}
+@media(max-width:860px){#claudia-holz>.rv:last-child{order:-1}}
+@media(min-width:1181px) and (max-width:1300px){.menu a{padding:10px 9px;font-size:14.5px}.brand img{width:170px}}
+.recht h1,.recht h2{overflow-wrap:anywhere;hyphens:auto}.page-head h1{overflow-wrap:break-word}
+.pbar{background:#ADC7AD}
+.pbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:62px;padding-block:8px}
+.pbar img{width:290px}
+.pbar nav{display:flex;gap:6px}.pbar nav a{font-weight:700;font-size:14.5px;text-decoration:none;color:#1F2D1B;padding:10px 12px;border-radius:999px;transition:background-color .2s ease}
+@media(hover:hover) and (pointer:fine){.pbar nav a:hover{background:rgba(255,255,255,.4)}}
+@media(max-width:760px){.pbar nav{display:none}.pbar img{width:min(100%,270px)}.pbar .wrap{min-height:54px}}
+.plogo{display:inline-block;background:#ADC7AD;border-radius:22px;padding:18px 22px;margin-bottom:26px}
+.plogo img,footer .plogo img{width:min(100%,340px);margin:0}
+.plogo{width:fit-content;max-width:100%}
