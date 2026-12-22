@@ -213,5 +213,5 @@ footer{padding-bottom:120px}
 @media(hover:hover) and (pointer:fine){.pbar nav a:hover{background:rgba(255,255,255,.4)}}
 @media(max-width:760px){.pbar nav{display:none}.pbar img{width:min(100%,270px)}.pbar .wrap{min-height:54px}}
 .plogo{display:inline-block;background:#ADC7AD;border-radius:22px;padding:18px 22px;margin-bottom:26px}
-.plogo img,footer .plogo img{width:min(100%,340px);margin:0}
+.plogo img,footer .plogo img{width:340px;max-width:100%;margin:0}
 .plogo{width:fit-content;max-width:100%}
