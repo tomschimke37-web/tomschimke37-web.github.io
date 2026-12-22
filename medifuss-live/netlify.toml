@@ -1,0 +1,3 @@
+[build]
+  publish = "."
+  command = "sed -i \"s#https://medifuss.netlify.app#$URL#g\" index.html"
