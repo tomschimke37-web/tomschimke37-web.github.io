@@ -1,6 +1,6 @@
 (() => {
 const {FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti}=SK;
-const EMPFAENGER='tom.schimke37@gmail.com'; // hier landen die Anfragen
+const EMPFAENGER='stempel.kumpel@gmail.com'; // hier landen die Anfragen
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const ic=(n,q=UI_SYMBOLE)=>`<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${q[n]}"/></svg>`;
 const basis=location.href.split(/[?#]/)[0].replace(/index\.html$/,'');
