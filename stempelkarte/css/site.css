@@ -17,7 +17,7 @@ p{text-wrap:pretty}a{color:inherit}img,svg{display:block;max-width:100%}img{heig
 @media(hover:hover) and (pointer:fine){.knopf:hover{background:var(--rot2)}.knopf.still:hover{background:#dfdfe4}.knopf.weiss:hover{background:#f1f1f3}}
 .kopf{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid transparent;transition:border-color .2s ease}.kopf.fest{border-color:var(--linie)}
 .kopf .wrap{display:flex;align-items:center;gap:30px;height:68px}
-.marke{display:flex;align-items:center;gap:10px;font-weight:750;font-size:21px;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;margin-right:auto}.marke svg{width:32px;height:32px}
+.marke{display:flex;align-items:center;gap:10px;font-weight:850;font-size:22px;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;margin-right:auto}.marke svg{width:32px;height:38px}
 .kopf nav{display:flex;gap:28px}.kopf nav a{text-decoration:none;font-weight:550;font-size:16px;padding:12px 0;color:var(--leise);transition:color .2s ease}
 .kopf .knopf{white-space:nowrap;min-height:44px;padding:9px 18px;font-size:16px;border-radius:10px}
 @media(hover:hover){.kopf nav a:hover{color:var(--tinte)}}
