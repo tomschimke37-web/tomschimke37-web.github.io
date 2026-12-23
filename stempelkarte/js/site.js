@@ -74,8 +74,8 @@ const b64=async u=>{const b=await(await fetch(u)).blob();return new Promise(r=>{
 $('#speichern').onclick=async()=>{try{
   const bv=bildVon(k),[g,bild]=await Promise.all([b64('fonts/schibsted.woff2'),bv?b64(bv):'']);
   const stil=`<style>@font-face{font-family:"Schibsted Grotesk";src:url(${g});font-weight:400 900}</style>`;
-  const s=karte(k,{voll,link:link(),stil,bild}).replace('<svg ','<svg width="960" height="1344" '),b=new Image();b.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);await b.decode();await new Promise(r=>setTimeout(r,150));
-  const c=document.createElement('canvas');c.width=960;c.height=1344;c.getContext('2d').drawImage(b,0,0,960,1344);
+  const s=karte(k,{voll,link:link(),stil,bild}).replace('<svg ','<svg width="960" height="1392" '),b=new Image();b.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);await b.decode();await new Promise(r=>setTimeout(r,150));
+  const c=document.createElement('canvas');c.width=960;c.height=1392;c.getContext('2d').drawImage(b,0,0,960,1392);
   const a=document.createElement('a');a.download='stempelkarte.png';a.href=URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/png')));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);sag('Karte als Bild gespeichert')}catch{sag('Das Bild ließ sich nicht speichern.')}};
 $('#teilen').onclick=()=>kopiere(link(),k.logo||k.m==='eigen'?'Link kopiert, ohne deine eigenen Bilder':'Link zu deiner Karte kopiert');
 const dlg=$('#anfrage');

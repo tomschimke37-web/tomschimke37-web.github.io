@@ -75,10 +75,16 @@ function qrPfad(text, x, y, g, farbe) {
 }
 const spaltenFuer = z => ({4:4,5:5,6:3,7:4,8:4,9:5,10:5,11:4,12:4}[z] || 5);
 
+/* Absender: Stempelkumpel-Zeichen mit Name. mitte: zentriert um x, sonst rechtsbündig bis x */
+const absender = (x, y, px, farbe, mitte) => {
+  const b=breite('Stempelkumpel',px,700), g=px*1.45, l=mitte ? x-(b+g)/2 : x-b-g;
+  return `<g fill="${farbe}" opacity=".9"><g transform="translate(${l-g*.16} ${y-px*1.08}) scale(${g/200})"><path d="M100 10a33 33 0 0 1 20 59.300c-5 4-6.5 8.7-4.5 13.700a7 7 0 0 0 6.5 4H138a26 26 0 0 1 26 26v11a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8v-11a26 26 0 0 1 26-26h16a7 7 0 0 0 6.5-4c2-5 .5-9.7-4.5-13.700A33 33 0 0 1 100 10z"/><path d="M45 153c12 43 98 43 110 0" fill="none" stroke="${farbe}" stroke-width="16" stroke-linecap="round"/></g><text x="${l+g}" y="${y}" font-size="${px}" font-weight="700" letter-spacing="-.1">Stempelkumpel</text></g>`;
+};
+
 /* Karte als SVG, aufgebaut wie ein echter Wallet-Pass. kurz: ohne Code. voll: Anzahl Stempel */
 let nr = 0;
 function karte(k, {kurz=false, voll=3, link='', stil='', bild=bildVon(k)}={}) {
-  const id='k'+(++nr), W=320, H=kurz?292:448, t=lesbar(k.f), aufA=lesbar(k.a), v=Math.min(voll,k.z);
+  const id='k'+(++nr), W=320, H=kurz?292:464, t=lesbar(k.f), aufA=lesbar(k.a), v=Math.min(voll,k.z);
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Stempelkarte ${k.n}, ${v} von ${k.z} Stempeln, Prämie: ${k.p}`)}" font-family="Schibsted Grotesk, sans-serif">${stil}<defs><clipPath id="${id}c"><rect width="${W}" height="${H}" rx="16"/></clipPath><clipPath id="${id}l"><rect x="16" y="14" width="38" height="38" rx="9"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="${W}" height="${H}" fill="${k.f}"/>`;
   // Kopf
   s += k.logo ? `<rect x="16" y="14" width="38" height="38" rx="9" fill="#fff"/><image href="${esc(k.logo)}" x="18" y="16" width="34" height="34" preserveAspectRatio="xMidYMid meet" clip-path="url(#${id}l)"/>` : `<rect x="16" y="14" width="38" height="38" rx="9" fill="${k.a}"/>`+symbol(k.s,35,33,24,aufA);
@@ -98,7 +104,8 @@ function karte(k, {kurz=false, voll=3, link='', stil='', bild=bildVon(k)}={}) {
   const pr=einpassen(k.p||'Deine Prämie',288,20,14);
   s += `<text x="16" y="243" font-size="12" font-weight="600" fill="${t}" opacity=".8">${v>=k.z?'Karte voll. Deine Prämie':`Prämie bei ${k.z} Stempeln`}</text>`;
   pr.zeilen.forEach((z,i)=> s+=`<text x="16" y="${267+i*pr.px*1.1}" font-size="${pr.px}" font-weight="700" letter-spacing="-.2" fill="${t}">${esc(z)}</text>`);
-  if (!kurz) s += `<rect x="98" y="302" width="124" height="124" rx="10" fill="#fff"/>` + (link ? qrPfad(link,108,312,104,'#17171a') : '');
+  if (!kurz) s += `<rect x="98" y="302" width="124" height="124" rx="10" fill="#fff"/>` + (link ? qrPfad(link,108,312,104,'#17171a') : '') + absender(160,449,13,t,true);
+  else s += absender(304,243,11,t);
   return s + (k.f.toLowerCase()==='#ffffff'?`<rect x=".5" y=".5" width="${W-1}" height="${H-1}" rx="15.5" fill="none" stroke="#dcdce0"/>`:'') + '</g></svg>';
 }
 
