@@ -1,8 +1,6 @@
 (() => {
 const {FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti}=SK;
-/* Empfänger der Anfragen. Leer = Anfrage wird nur kopiert.
-   whatsapp: Nummer mit Landesvorwahl ohne Plus, zum Beispiel 49... */
-const KONTAKT={whatsapp:''};
+const EMPFAENGER='tom.schimke37@gmail.com'; // hier landen die Anfragen
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const ic=(n,q=UI_SYMBOLE)=>`<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${q[n]}"/></svg>`;
 const basis=location.href.split(/[?#]/)[0].replace(/index\.html$/,'');
@@ -77,11 +75,9 @@ $('#teilen').onclick=()=>kopiere(link(),k.logo||k.m==='eigen'?'Link kopiert, ohn
 const dlg=$('#anfrage');
 const farbname=()=>(Object.values(FARBEN).find(f=>f[1]===k.f&&f[2]===k.a)||[`${k.f} mit Stempeln in ${k.a}`])[0];
 const text=()=>`Hallo, ich möchte eine digitale Stempelkarte.\n\nLaden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: All-Inclusive, 39,99 € im Monat\nStempel: ${k.z}\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?'schicke ich mit':'noch keins'}${k.m==='eigen'?'\nEigenes Foto: schicke ich mit':''}\n\nMeine Karte: ${link()}`;
-$$('[data-anfrage]').forEach(b=>b.onclick=()=>{$('#anfragetext').textContent=text();dlg.showModal()});
+$$('[data-anfrage]').forEach(b=>b.onclick=()=>{const t=text();$('#anfragetext').textContent=t;$('#senden').href=`mailto:${EMPFAENGER}?subject=${encodeURIComponent('Anfrage Stempelkarte'+(k.n?': '+k.n:''))}&body=${encodeURIComponent(t.replace(/\n/g,'\r\n'))}`;$('#kopie').textContent='Text kopieren';dlg.showModal()});
 $('#zu').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
-$('#senden').textContent=KONTAKT.whatsapp?'Per WhatsApp anfragen':'Anfrage kopieren';$('#ohne').hidden=!!KONTAKT.whatsapp;
-$('#senden').onclick=()=>KONTAKT.whatsapp?open(`https://wa.me/${KONTAKT.whatsapp}?text=${encodeURIComponent(text())}`,'_blank','noopener'):kopiere(text(),'Anfrage kopiert').then(()=>{$('#senden').textContent='Kopiert'});
-dlg.onclose=()=>{if(!KONTAKT.whatsapp)$('#senden').textContent='Anfrage kopieren'};
+$('#kopie').onclick=()=>kopiere(text(),'Anfrage kopiert').then(()=>{$('#kopie').textContent='Kopiert'});
 
 /* Nachricht auf dem Handy, zeigt den Laden aus dem Baukasten */
 function meldung(an=true){const t={geburtstag:['Alles Gute zum Geburtstag!','Bei uns wartet ein kleines Geschenk auf dich.'],erinnerung:['Wir haben dich lange nicht gesehen','Komm vorbei und sammle weiter.'],angebot:['Heute zählt jeder Besuch doppelt','Komm vorbei und hol dir zwei Stempel.']}[$('input[name=anlass]:checked').value];
