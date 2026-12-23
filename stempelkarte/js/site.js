@@ -1,5 +1,5 @@
 (() => {
-const {FARBEN,BRANCHEN,SYMBOLNAMEN,FORMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti}=SK;
+const {FARBEN,BRANCHEN,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti}=SK;
 /* Empfänger der Anfragen. Leer = Anfrage wird nur kopiert.
    whatsapp: Nummer mit Landesvorwahl ohne Plus, zum Beispiel 49... */
 const KONTAKT={whatsapp:''};
@@ -22,7 +22,6 @@ const radio=(name,wert,inhalt,titel,kl='',stil='')=>`<label class="wahl ${kl}" $
 $('#w-branche').innerHTML=Object.entries(BRANCHEN).map(([i,b])=>`<option value="${i}">${b[0]}</option>`).join('');
 $('#w-farbe').innerHTML=Object.values(FARBEN).map((f,i)=>radio('farbe',i,'',f[0],'farbe',`--x:${f[1]};--y:${f[2]}`)).join('');
 $('#w-symbol').innerHTML=Object.keys(SYMBOLNAMEN).map(s=>radio('symbol',s,ic(s,SYMBOLE),SYMBOLNAMEN[s],'sym')).join('');
-$('#w-form').innerHTML=Object.entries(FORMEN).map(([i,n])=>radio('form',i,n)).join('');
 $('#w-foto').innerHTML=Object.entries(BRANCHEN).map(([i,b])=>radio('foto',i,`<img src="img/s/${i}.webp" alt="" loading="lazy" width="92" height="56">`,'Foto '+b[0])).join('')+radio('foto','ohne','Kein Foto')+'<span id="eigenwahl" hidden>'+radio('foto','eigen','Deins','Eigenes Foto')+'</span>';
 const link=()=>basis+'karte.html#'+packen(k);
 function zeichne(neu){
@@ -32,9 +31,9 @@ function zeichne(neu){
   $('#zahl').textContent=k.z; $('#kontrast').hidden=k.m!=='ohne'||kontrast(k.f,k.a)>=1.7; meldung(false);
 }
 function felder(){ // Bedienelemente an die Karte anpassen
-  $('#w-branche').value=k.b;$('#w-name').value=k.n;$('#w-ziel').value=k.z;$('#w-f').value=k.f;$('#w-a').value=k.a;$('#w-start').value=k.w;
+  $('#w-branche').value=k.b;$('#w-name').value=k.n;$('#w-ziel').value=k.z;$('#w-f').value=k.f;$('#w-a').value=k.a;
   const setz=(n,v)=>$$(`input[name=${n}]`).forEach(e=>e.checked=e.value===String(v));
-  setz('farbe',Object.values(FARBEN).findIndex(f=>f[1]===k.f&&f[2]===k.a));setz('symbol',k.s);setz('form',k.r);setz('foto',k.m);
+  setz('farbe',Object.values(FARBEN).findIndex(f=>f[1]===k.f&&f[2]===k.a));setz('symbol',k.s);setz('foto',k.m);
   const m=k.p.match(/^(\d+)\s?(€|%) (?:auf )?(.*)$/);art=m?(m[2]==='€'?'euro':'prozent'):'produkt';setz('art',art);
   $('#w-praemie').value=m?m[3]:k.p;$('#w-wert').value=m?m[1]:10;artzeigen();$('#logoweg').hidden=!k.logo;$('#eigenwahl').hidden=!k.foto;
 }
@@ -44,10 +43,9 @@ function lade(b){const {logo,foto}=k;k=ausBranche(b);k.logo=logo;k.foto=foto;vol
 $('#w-branche').onchange=e=>lade(e.target.value);
 $('#w-name').oninput=e=>{k.n=e.target.value;zeichne()};
 $('#w-ziel').oninput=e=>{k.z=+e.target.value;voll=Math.min(voll,k.z);zeichne()};
-$('#w-start').onchange=e=>{k.w=+e.target.value;voll=k.w;zeichne()};
 $('#w-farbe').onchange=e=>{const f=Object.values(FARBEN)[e.target.value];k.f=f[1];k.a=f[2];$('#w-f').value=k.f;$('#w-a').value=k.a;zeichne()};
 ['f','a'].forEach(x=>$('#w-'+x).oninput=e=>{k[x]=e.target.value;$$('input[name=farbe]').forEach(r=>r.checked=false);zeichne()});
-$('#w-symbol').onchange=e=>{k.s=e.target.value;zeichne()};$('#w-form').onchange=e=>{k.r=e.target.value;zeichne()};$('#w-foto').onchange=e=>{k.m=e.target.value;zeichne()};
+$('#w-symbol').onchange=e=>{k.s=e.target.value;zeichne()};$('#w-foto').onchange=e=>{k.m=e.target.value;zeichne()};
 $('#w-art').onchange=e=>{art=e.target.value;const t=$('#w-praemie');t.value=art==='produkt'?BRANCHEN[k.b][5].replace(/^\d+ [€%].*/,'1 Behandlung gratis'):'den nächsten Besuch';artzeigen();praemie();zeichne()};
 $('#w-praemie').oninput=$('#w-wert').oninput=()=>{praemie();zeichne()};
 $('#karte').onclick=e=>{if(!e.target.closest('button'))return;if(voll>=k.z){voll=k.w;zeichne();return}voll++;zeichne(true);$('#karte button').focus({preventScroll:true});if(voll===k.z)konfetti($('#karte'),[k.f,k.a,'#d63610','#f7c325'])};
@@ -64,7 +62,7 @@ const reiter=$$('.reiter button');
 function zeigReiter(i,fokus){reiter.forEach((r,n)=>{const an=n===i;r.setAttribute('aria-selected',an);r.tabIndex=an?0:-1;$('#'+r.getAttribute('aria-controls')).hidden=!an});if(fokus)reiter[i].focus()}
 reiter.forEach((r,i)=>{r.onclick=()=>zeigReiter(i);r.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();zeigReiter((i+d+3)%3,true)}}});
 const zufall=a=>a[Math.floor(Math.random()*a.length)];
-$('#zufall').onclick=()=>{const f=zufall(Object.values(FARBEN).filter(f=>f[1]!==k.f));k.f=f[1];k.a=f[2];k.r=zufall(Object.keys(FORMEN));felder();zeichne()};
+$('#zufall').onclick=()=>{const f=zufall(Object.values(FARBEN).filter(f=>f[1]!==k.f));k.f=f[1];k.a=f[2];felder();zeichne()};
 $('#neu').onclick=()=>{k.logo='';k.foto='';lade(k.b)};
 
 /* Bild, Link, Anfrage */
@@ -74,13 +72,13 @@ const b64=async u=>{const b=await(await fetch(u)).blob();return new Promise(r=>{
 $('#speichern').onclick=async()=>{try{
   const bv=bildVon(k),[g,bild]=await Promise.all([b64('fonts/schibsted.woff2'),bv?b64(bv):'']);
   const stil=`<style>@font-face{font-family:"Schibsted Grotesk";src:url(${g});font-weight:400 900}</style>`;
-  const s=karte(k,{voll,link:link(),stil,bild}).replace('<svg ','<svg width="960" height="1392" '),b=new Image();b.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);await b.decode();await new Promise(r=>setTimeout(r,150));
-  const c=document.createElement('canvas');c.width=960;c.height=1392;c.getContext('2d').drawImage(b,0,0,960,1392);
+  const s=karte(k,{voll,link:link(),stil,bild}).replace('<svg ','<svg width="960" height="1224" '),b=new Image();b.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);await b.decode();await new Promise(r=>setTimeout(r,150));
+  const c=document.createElement('canvas');c.width=960;c.height=1224;c.getContext('2d').drawImage(b,0,0,960,1224);
   const a=document.createElement('a');a.download='stempelkarte.png';a.href=URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/png')));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);sag('Karte als Bild gespeichert')}catch{sag('Das Bild ließ sich nicht speichern.')}};
 $('#teilen').onclick=()=>kopiere(link(),k.logo||k.m==='eigen'?'Link kopiert, ohne deine eigenen Bilder':'Link zu deiner Karte kopiert');
 const dlg=$('#anfrage');
 const farbname=()=>(Object.values(FARBEN).find(f=>f[1]===k.f&&f[2]===k.a)||[`${k.f} mit Stempeln in ${k.a}`])[0];
-const text=()=>`Hallo, ich möchte eine digitale Stempelkarte.\n\nLaden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: ${$('input[name=paket]:checked').value}\nStempel: ${k.z}, davon ${k.w} geschenkt\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?'schicke ich mit':'noch keins'}${k.m==='eigen'?'\nEigenes Foto: schicke ich mit':''}\n\nMeine Karte: ${link()}`;
+const text=()=>`Hallo, ich möchte eine digitale Stempelkarte.\n\nLaden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: ${$('input[name=paket]:checked').value}\nStempel: ${k.z}\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?'schicke ich mit':'noch keins'}${k.m==='eigen'?'\nEigenes Foto: schicke ich mit':''}\n\nMeine Karte: ${link()}`;
 const zeigText=()=>$('#anfragetext').textContent=text();
 function oeffne(p){if(p)$$('input[name=paket]').forEach(e=>e.checked=e.value===p);zeigText();dlg.showModal()}
 $$('[data-anfrage]').forEach(b=>b.onclick=()=>oeffne(b.dataset.anfrage));$('#w-paket').onchange=zeigText;
@@ -90,7 +88,7 @@ $('#senden').onclick=()=>KONTAKT.whatsapp?open(`https://wa.me/${KONTAKT.whatsapp
 dlg.onclose=()=>{if(!KONTAKT.whatsapp)$('#senden').textContent='Anfrage kopieren'};
 
 /* Nachricht auf dem Handy, zeigt den Laden aus dem Baukasten */
-function meldung(an=true){const t={geburtstag:['Alles Gute zum Geburtstag!','Bei uns wartet ein kleines Geschenk auf dich.'],erinnerung:['Wir haben dich lange nicht gesehen',`Dir fehlen noch ${Math.max(1,k.z-3)} Stempel: ${k.p||'deine Prämie'}.`],angebot:['Heute zählt jeder Besuch doppelt','Komm vorbei und hol dir zwei Stempel.']}[$('input[name=anlass]:checked').value];
+function meldung(an=true){const t={geburtstag:['Alles Gute zum Geburtstag!','Bei uns wartet ein kleines Geschenk auf dich.'],erinnerung:['Wir haben dich lange nicht gesehen','Komm vorbei und sammle weiter.'],angebot:['Heute zählt jeder Besuch doppelt','Komm vorbei und hol dir zwei Stempel.']}[$('input[name=anlass]:checked').value];
   const m=$('.meldung');m.innerHTML=`<i style="background:${k.logo?'#fff':k.f}">${k.logo?`<img src="${k.logo}" alt="">`:`<svg viewBox="0 0 256 256" fill="${kontrast(k.f,k.a)>1.7?k.a:lesbar(k.f)}"><path d="${SYMBOLE[k.s]}"/></svg>`}</i><div><b>${esc(k.n||'Dein Laden')}</b>${esc(t[0])}<br>${esc(t[1])}</div>`;
   if(an){m.classList.remove('an');void m.offsetWidth;m.classList.add('an')}}
 $('.anlass').onchange=()=>meldung();
