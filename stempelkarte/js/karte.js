@@ -5,9 +5,8 @@ const FARBEN = {
   schwarz: ['Schwarz und Weiß', '#17171a', '#ffffff'], gold: ['Schwarz und Gold', '#1b1a18', '#e9bd6a'],
   rot: ['Rot und Weiß', '#b3241c', '#ffffff'], gruen: ['Dunkelgrün und Weiß', '#16402f', '#ffffff'],
   blau: ['Nachtblau und Weiß', '#13294b', '#ffffff'], braun: ['Kaffee und Creme', '#3d2419', '#f7e3c6'],
-  wein: ['Weinrot und Rosé', '#5a1730', '#f6cdd3'], petrol: ['Petrol und Mint', '#0f4a50', '#bfeadb'],
-  rose: ['Rosé und Weinrot', '#f5dcdc', '#7d1f3b'], salbei: ['Salbei und Tanne', '#d9e3d6', '#234a38'],
-  sonne: ['Gelb und Schwarz', '#f7c325', '#17171a'], weiss: ['Weiß und Schwarz', '#ffffff', '#17171a']
+  wein: ['Weinrot und Rosé', '#5a1730', '#f6cdd3'],
+  rose: ['Rosé und Weinrot', '#f5dcdc', '#7d1f3b']
 };
 // id: Branche, Beispielname, Farbe, Symbol, Stempel, Prämie. Foto: img/s/<id>.webp
 const BRANCHEN = {
@@ -20,17 +19,25 @@ const BRANCHEN = {
   baeckerei: ['Bäckerei', 'Backstube Krümel', 'braun', 'brot', 8, '1 Brot nach Wahl gratis'],
   friseur: ['Friseursalon', 'Salon Haarmonie', 'schwarz', 'foehn', 8, '10 € auf den nächsten Schnitt'],
   restaurant: ['Restaurant', 'Gasthaus Linde', 'gruen', 'besteck', 8, '1 Dessert zum Menü'],
-  burger: ['Burgerladen', 'Patty Haus', 'sonne', 'burger', 10, '1 Burger gratis'],
+  burger: ['Burgerladen', 'Patty Haus', 'schwarz', 'burger', 10, '1 Burger gratis'],
   eis: ['Eisdiele', 'Eiscafé Dolomiti', 'rose', 'eis', 10, '1 großer Becher gratis'],
-  massage: ['Massage und Wellness', 'Ruhepol Massage', 'salbei', 'lotus', 6, '15 Minuten extra'],
+  massage: ['Massage und Wellness', 'Ruhepol Massage', 'gruen', 'lotus', 6, '15 Minuten extra'],
   asia: ['Asia-Küche', 'Nudelhaus Lan', 'schwarz', 'schale', 10, '1 Nudelsuppe gratis'],
   konditorei: ['Konditorei', 'Tortenzauber', 'wein', 'torte', 8, '1 Stück Torte gratis'],
-  blumen: ['Blumenladen', 'Blumen Tausendschön', 'petrol', 'tulpe', 8, '1 Strauß gratis'],
-  hund: ['Hundesalon', 'Pfotenglück', 'petrol', 'pfote', 6, '1 Krallenschnitt gratis'],
+  blumen: ['Blumenladen', 'Blumen Tausendschön', 'gruen', 'tulpe', 8, '1 Strauß gratis'],
+  hund: ['Hundesalon', 'Pfotenglück', 'blau', 'pfote', 6, '1 Krallenschnitt gratis'],
   auto: ['Autowäsche', 'Glanzwerk', 'blau', 'auto', 6, '1 Außenwäsche gratis'],
   rad: ['Fahrradladen', 'Radwerk Süd', 'blau', 'fahrrad', 6, '1 Sicherheitscheck gratis'],
   fitness: ['Fitness und Yoga', 'Kraftraum Nord', 'schwarz', 'hantel', 12, '1 Kurs für eine Begleitung'],
   bar: ['Bar und Kneipe', 'Zur blauen Stunde', 'gold', 'cocktail', 8, '1 Getränk gratis']
+};
+// Je Branche drei passende Stempelsymbole
+const PASSEND = {
+  cafe:['kaffee','torte','herz'], doener:['doener','pepper','besteck'], kosmetik:['glanz','tropfen','lotus'], barber:['schere','foehn','krone'],
+  pizzeria:['pizza','pepper','besteck'], nagel:['nagellack','hand','glanz'], baeckerei:['brot','torte','kaffee'], friseur:['foehn','schere','glanz'],
+  restaurant:['besteck','fisch','stern'], burger:['burger','besteck','stern'], eis:['eis','torte','herz'], massage:['lotus','hand','tropfen'],
+  asia:['schale','fisch','pepper'], konditorei:['torte','kaffee','herz'], blumen:['tulpe','blatt','herz'], hund:['pfote','schere','herz'],
+  auto:['auto','tropfen','glanz'], rad:['fahrrad','haken','stern'], fitness:['hantel','lotus','herz'], bar:['cocktail','bier','stern']
 };
 const SYMBOLNAMEN = {kaffee:'Kaffeetasse',brot:'Brot',doener:'Döner',besteck:'Besteck',burger:'Burger',pizza:'Pizza',schale:'Suppenschale',eis:'Eis',torte:'Torte',fisch:'Fisch',pepper:'Paprika',cocktail:'Cocktail',bier:'Bier',schere:'Schere',foehn:'Föhn',nagellack:'Nagellack',glanz:'Glanz',lotus:'Lotus',tropfen:'Tropfen',hand:'Hand mit Herz',tulpe:'Tulpe',blatt:'Blatt',pfote:'Pfote',auto:'Auto',fahrrad:'Fahrrad',hantel:'Hantel',tasche:'Tasche',herz:'Herz',stern:'Stern',haken:'Haken',krone:'Krone',smiley:'Smiley'};
 
@@ -124,5 +131,5 @@ function konfetti(el, farben) {
   }
 }
 SYMBOLE.geschenk = UI_SYMBOLE.geschenk;
-window.SK={FARBEN,BRANCHEN,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti};
+window.SK={FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti};
 })();
