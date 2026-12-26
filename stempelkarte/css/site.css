@@ -116,3 +116,4 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,540px);max-height:92
 .anleitung ul{margin:0 0 14px;padding-left:20px;display:grid;gap:8px}.anleitung ul li{padding:0;counter-increment:none}.anleitung ul li::before{content:none}
 .dialogtext{margin-top:12px;color:var(--leise)}.mailtext summary{cursor:pointer;font-weight:600;padding:10px 0}
 #anfragetitel:focus{outline:0}
+.falle{position:absolute;left:-9999px;opacity:0}.fehler{color:#b3261e;font-weight:600}.fehler:empty{display:none}.eingabe[aria-invalid]{border-color:#b3261e}#danke h2:focus{outline:0}.knopf:disabled{opacity:.6}

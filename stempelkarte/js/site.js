@@ -74,10 +74,28 @@ $('#speichern').onclick=async()=>{try{
 $('#teilen').onclick=()=>kopiere(link(),k.logo||k.m==='eigen'?'Link kopiert, ohne deine eigenen Bilder':'Link zu deiner Karte kopiert');
 const dlg=$('#anfrage');
 const farbname=()=>(Object.values(FARBEN).find(f=>f[1]===k.f&&f[2]===k.a)||[`${k.f} mit Stempeln in ${k.a}`])[0];
-const text=()=>`Hallo, ich interessiere mich für eine digitale Stempelkarte.\n\n${$('#a-name').value.trim()?'Name: '+$('#a-name').value.trim()+'\n':''}${$('#a-kontakt').value.trim()?'Erreichbar über: '+$('#a-kontakt').value.trim()+'\n':''}Laden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: All-Inclusive, 39,99 € im Monat\nStempel: ${k.z}\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?'schicke ich mit':'noch keins'}${k.m==='eigen'?'\nEigenes Foto: schicke ich mit':''}\n\nMeine Karte: ${link()}`;
-function mailtext(){const t=text();$('#anfragetext').textContent=t;$('#senden').href=`mailto:${EMPFAENGER}?subject=${encodeURIComponent('Anfrage Stempelkarte'+(k.n?': '+k.n:''))}&body=${encodeURIComponent(t.replace(/\n/g,'\r\n'))}`;$('#kopie').textContent='Text kopieren'}
-$('#a-name').oninput=$('#a-kontakt').oninput=mailtext;
-$$('[data-anfrage]').forEach(b=>b.onclick=()=>{mailtext();dlg.showModal();dlg.scrollTop=0});
+const text=()=>`Hallo, ich interessiere mich für eine digitale Stempelkarte.\n\n${$('#a-name').value.trim()?'Name: '+$('#a-name').value.trim()+'\n':''}${$('#a-kontakt').value.trim()?'Erreichbar über: '+$('#a-kontakt').value.trim()+'\n':''}Laden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: All-Inclusive, 39,99 € im Monat\nStempel: ${k.z}\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?'vorhanden, schicke ich dir':'noch keins'}${k.m==='eigen'?'\nEigenes Foto: vorhanden, schicke ich dir':''}\n\nMeine Karte: ${link()}`;
+/* Direktversand über Web3Forms. Ohne Schlüssel öffnet sich wie bisher die E-Mail-App. */
+const SCHLUESSEL='',betreff=()=>'Anfrage Stempelkarte'+(k.n?': '+k.n:'');
+const maillink=()=>`mailto:${EMPFAENGER}?subject=${encodeURIComponent(betreff())}&body=${encodeURIComponent(text().replace(/\n/g,'\r\n'))}`;
+function mailtext(){$('#anfragetext').textContent=text();$('#mail').href=maillink();$('#kopie').textContent='Text kopieren'}
+const fehler=t=>{$('#a-fehler').textContent=t};
+['#a-name','#a-kontakt'].forEach(i=>$(i).oninput=()=>{$(i).removeAttribute('aria-invalid');fehler('');mailtext()});
+const knopftext=SCHLUESSEL?'Anfrage schicken':'E-Mail öffnen';$('#senden').textContent=knopftext;
+if(!SCHLUESSEL)$('#direkt').textContent='Gleich öffnet sich deine E-Mail-App mit dem fertigen Text. Tipp dort nur noch auf Senden. Dein Logo und Foto hängst du einfach an.';
+$$('[data-anfrage]').forEach(b=>b.onclick=()=>{$('#formular').hidden=false;$('#danke').hidden=true;fehler('');mailtext();dlg.showModal();dlg.scrollTop=0});
+$('#formular').onsubmit=async e=>{e.preventDefault();
+  for(const [i,t] of [['#a-name','Trag bitte deinen Namen ein.'],['#a-kontakt','Trag bitte ein, wie ich dich erreiche.']])if(!$(i).value.trim()){$(i).setAttribute('aria-invalid','true');fehler(t);$(i).focus();return}
+  if(!SCHLUESSEL){location.href=maillink();return}
+  const b=$('#senden');b.disabled=true;b.textContent='Wird geschickt';fehler('');
+  const kontakt=$('#a-kontakt').value.trim(),daten={access_key:SCHLUESSEL,subject:betreff(),from_name:'Stempelkumpel Webseite',message:text(),botcheck:$('#a-falle').checked};
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kontakt))daten.replyto=kontakt;
+  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(daten),signal:AbortSignal.timeout(20000)});
+    if(!r.ok||!(await r.json()).success)throw 0;
+    $('#formular').hidden=true;$('#danke').hidden=false;dlg.scrollTop=0;$('#danke h2').focus()
+  }catch{fehler('Das hat nicht geklappt. Versuch es noch einmal oder schreib mir direkt per E-Mail.')}
+  b.disabled=false;b.textContent=knopftext};
+$('#fertig').onclick=()=>dlg.close();
 /* Selbstkauf: weiter zur Anleitung mit den Angaben der Karte */
 $$('[data-start]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sk-logo',k.logo||'');sessionStorage.setItem('sk-foto',k.m==='eigen'?k.foto:'')}catch{}location.href='start.html'+location.search+'#'+packen(k)});
 $('#zu').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
