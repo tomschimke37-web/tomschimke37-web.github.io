@@ -106,3 +106,10 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,540px);max-height:92
 .zwei,.schritte{grid-template-columns:1fr;gap:26px}.zwei{gap:0}.zwei .feld{margin-bottom:26px}.band{align-items:flex-end;min-height:720px}.band img{width:100%;height:66%;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}.band .wrap{padding-block:0 60px}.foto{margin-inline:0;border-radius:0}.foto img{aspect-ratio:4/3.2;object-position:14% 50%}.alles ul{grid-template-columns:1fr}.start .knopf{flex:1 1 100%}.innen{padding:24px 20px}}
 @media(max-width:370px){.kopf .knopf{white-space:nowrap;display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pass,.neu,.meldung.an,dialog[open]{animation:none}.kachel svg{transition:none}}
+
+/* Anleitung nach dem Baukasten */
+.start-seite{max-width:920px}.startkarte{display:grid;grid-template-columns:320px 1fr;gap:44px;margin:40px 0 20px;align-items:start}.startkarte h2{margin-top:0}
+.wert{display:flex;justify-content:space-between;gap:20px;width:100%;min-height:50px;padding:11px 0;background:none;border:0;border-bottom:1px solid var(--linie);text-align:left;cursor:pointer}.wert span{color:var(--leise)}.wert b{text-align:right;font-weight:650;overflow-wrap:anywhere}.wert i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid var(--linie);margin-right:8px;vertical-align:-3px}
+.startkarte .reihe{margin-top:18px}.startkarte .klein{text-decoration:none}
+.anleitung{list-style:none;padding:0;margin:44px 0;counter-reset:s}.anleitung li{counter-increment:s;position:relative;padding:0 0 30px 64px}.anleitung li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--rot);color:#fff;display:grid;place-items:center;font-weight:700}.anleitung h2{margin:0 0 8px;padding-top:7px}
+@media(max-width:760px){.startkarte{grid-template-columns:1fr;gap:26px}#karte{max-width:320px}.anleitung li{padding-left:54px}}
