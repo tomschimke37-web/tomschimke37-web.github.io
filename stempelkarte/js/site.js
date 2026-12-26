@@ -76,7 +76,7 @@ const dlg=$('#anfrage');
 const farbname=()=>(Object.values(FARBEN).find(f=>f[1]===k.f&&f[2]===k.a)||[`${k.f} mit Stempeln in ${k.a}`])[0];
 const text=()=>`Hallo, ich interessiere mich für eine digitale Stempelkarte.\n\n${$('#a-name').value.trim()?'Name: '+$('#a-name').value.trim()+'\n':''}${$('#a-kontakt').value.trim()?'Erreichbar über: '+$('#a-kontakt').value.trim()+'\n':''}Laden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: All-Inclusive, 39,99 € im Monat\nStempel: ${k.z}\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?'vorhanden, schicke ich dir':'noch keins'}${k.m==='eigen'?'\nEigenes Foto: vorhanden, schicke ich dir':''}\n\nMeine Karte: ${link()}`;
 /* Direktversand über Web3Forms. Ohne Schlüssel öffnet sich wie bisher die E-Mail-App. */
-const SCHLUESSEL='',betreff=()=>'Anfrage Stempelkarte'+(k.n?': '+k.n:'');
+const SCHLUESSEL='d961645c-fcd8-49c1-81cf-5272e517f0e8',betreff=()=>'Anfrage Stempelkarte'+(k.n?': '+k.n:'');
 const maillink=()=>`mailto:${EMPFAENGER}?subject=${encodeURIComponent(betreff())}&body=${encodeURIComponent(text().replace(/\n/g,'\r\n'))}`;
 function mailtext(){$('#anfragetext').textContent=text();$('#mail').href=maillink();$('#kopie').textContent='Text kopieren'}
 const fehler=t=>{$('#a-fehler').textContent=t};
