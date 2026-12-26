@@ -1,4 +1,4 @@
-import{baue,pruefe,euro,dauer,esc,TAGE,tageGruppen,heute}from'./bau.js?v=ed8e8044';import{DIENST}from'./einstellungen.js?v=ed8e8044';
+import{baue,pruefe,euro,dauer,esc,TAGE,tageGruppen,heute}from'./bau.js?v=c71ec7d9';import{DIENST}from'./einstellungen.js?v=c71ec7d9';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],app=$('#app'),kopie=x=>JSON.parse(JSON.stringify(x));
 const LANG=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],PFEIL='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const lager={lies:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},setz:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},weg:k=>{try{localStorage.removeItem(k)}catch{}}};
