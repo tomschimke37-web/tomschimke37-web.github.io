@@ -77,9 +77,10 @@ function qrPfad(text, x, y, g, farbe) {
 const spaltenFuer = z => ({4:4,5:5,6:3,7:4,8:4,9:5,10:5,11:6,12:6}[z] || 5);
 
 /* Absender: Stempelkumpel-Zeichen mit Name, zentriert um x. Steht im Fotostreifen, weil 7stamp unter dem Code kein Feld dafür hat */
+const ZEICHEN=['M100 10a33 33 0 0 1 20 59.300c-5 4-6.5 8.7-4.5 13.700a7 7 0 0 0 6.5 4H138a26 26 0 0 1 26 26v11a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8v-11a26 26 0 0 1 26-26h16a7 7 0 0 0 6.5-4c2-5 .5-9.7-4.5-13.700A33 33 0 0 1 100 10z','M45 153c12 43 98 43 110 0'];
 const absender = (x, y, px, farbe) => {
   const b=breite('Stempelkumpel',px,700), g=px*1.45, l=x-(b+g)/2;
-  return `<g fill="${farbe}" opacity=".9"><g transform="translate(${l-g*.16} ${y-px*1.08}) scale(${g/200})"><path d="M100 10a33 33 0 0 1 20 59.300c-5 4-6.5 8.7-4.5 13.700a7 7 0 0 0 6.5 4H138a26 26 0 0 1 26 26v11a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8v-11a26 26 0 0 1 26-26h16a7 7 0 0 0 6.5-4c2-5 .5-9.7-4.5-13.700A33 33 0 0 1 100 10z"/><path d="M45 153c12 43 98 43 110 0" fill="none" stroke="${farbe}" stroke-width="16" stroke-linecap="round"/></g><text x="${l+g}" y="${y}" font-size="${px}" font-weight="700" letter-spacing="-.1">Stempelkumpel</text></g>`;
+  return `<g fill="${farbe}"><g transform="translate(${l-g*.16} ${y-px*1.08}) scale(${g/200})"><path d="${ZEICHEN[0]}"/><path d="${ZEICHEN[1]}" fill="none" stroke="${farbe}" stroke-width="16" stroke-linecap="round"/></g><text x="${l+g}" y="${y}" font-size="${px}" font-weight="700" letter-spacing="-.1">Stempelkumpel</text></g>`;
 };
 
 /* Karte als SVG, aufgebaut wie ein echter Wallet-Pass. kurz: ohne Code. voll: Anzahl Stempel */
@@ -97,11 +98,11 @@ function karte(k, {kurz=false, voll=3, link='', stil='', bild=bildVon(k)}={}) {
   s += bild ? `<svg x="0" y="66" width="320" height="110"><image href="${esc(bild)}" width="320" height="110" preserveAspectRatio="xMidYMid slice"/></svg><rect y="66" width="320" height="110" fill="#0b0b0c" opacity=".36"/>` : `<rect y="66" width="320" height="110" fill="${t}" opacity=".07"/>`;
   const sp=spaltenFuer(k.z), rh=Math.ceil(k.z/sp), gy=50, dx=sp>5?46:54, R=sp>5?19.5:21, top=121-gy*rh/2;
   for (let i=0;i<k.z;i++) {
-    const rz=Math.floor(i/sp), inR=Math.min(sp,k.z-rz*sp), x=160+((i%sp)-(inR-1)/2)*dx, y=top+(rz+.5)*gy, an=i<v, letzt=i===k.z-1;
+    const rz=Math.floor(i/sp), inR=Math.min(sp,k.z-rz*sp), x=146+((i%sp)-(inR-1)/2)*dx, y=top+(rz+.5)*gy, an=i<v, letzt=i===k.z-1;
     s += an ? `<g data-i="${i}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${R}" fill="${k.a}"/>${symbol(k.s,x,y,R*1.2,aufA)}</g>`
             : `<g data-i="${i}"><circle cx="${x}" cy="${y}" r="${R-.75}" fill="${leer}" stroke="${rand}" stroke-width="1.5"/>${symbol(letzt?'geschenk':k.s,x,y,R*(letzt?1.05:1.2),letzt?t:matt)}</g>`;
   }
-  s += `<rect x="300" y="66" width="20" height="110" fill="${k.f}" opacity="${bild?.88:0}"/><g transform="rotate(-90 310 121)">${absender(310,124,9.5,t)}</g>`;
+  s += `<rect x="292" y="66" width="28" height="110" fill="${k.f}"/><g transform="rotate(-90 306 121)">${absender(306,125.1,11.8,t)}</g>`;
   // Prämie
   const pr=einpassen(k.p||'Deine Prämie',288,20,14);
   s += `<text x="16" y="203" font-size="12" font-weight="600" fill="${t}" opacity=".8">${v>=k.z?'Karte voll. Deine Prämie':`Prämie bei ${k.z} Stempeln`}</text>`;
@@ -131,5 +132,5 @@ function konfetti(el, farben) {
   }
 }
 SYMBOLE.geschenk = UI_SYMBOLE.geschenk;
-window.SK={FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti};
+window.SK={ZEICHEN,FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti};
 })();
