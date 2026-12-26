@@ -77,7 +77,7 @@ const farbname=()=>(Object.values(FARBEN).find(f=>f[1]===k.f&&f[2]===k.a)||[`${k
 const text=()=>`Hallo, ich interessiere mich für eine digitale Stempelkarte.\n\n${$('#a-name').value.trim()?'Name: '+$('#a-name').value.trim()+'\n':''}${$('#a-kontakt').value.trim()?'Erreichbar über: '+$('#a-kontakt').value.trim()+'\n':''}Laden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: All-Inclusive, 39,99 € im Monat\nStempel: ${k.z}\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?'schicke ich mit':'noch keins'}${k.m==='eigen'?'\nEigenes Foto: schicke ich mit':''}\n\nMeine Karte: ${link()}`;
 function mailtext(){const t=text();$('#anfragetext').textContent=t;$('#senden').href=`mailto:${EMPFAENGER}?subject=${encodeURIComponent('Anfrage Stempelkarte'+(k.n?': '+k.n:''))}&body=${encodeURIComponent(t.replace(/\n/g,'\r\n'))}`;$('#kopie').textContent='Text kopieren'}
 $('#a-name').oninput=$('#a-kontakt').oninput=mailtext;
-$$('[data-anfrage]').forEach(b=>b.onclick=()=>{mailtext();dlg.showModal()});
+$$('[data-anfrage]').forEach(b=>b.onclick=()=>{mailtext();dlg.showModal();dlg.scrollTop=0});
 /* Selbstkauf: weiter zur Anleitung mit den Angaben der Karte */
 $$('[data-start]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sk-logo',k.logo||'');sessionStorage.setItem('sk-foto',k.m==='eigen'?k.foto:'')}catch{}location.href='start.html'+location.search+'#'+packen(k)});
 $('#zu').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
