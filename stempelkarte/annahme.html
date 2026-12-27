@@ -1,0 +1,4 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code für den Empfänger</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="css/site.css"></head>
+<body><main class="kartenseite"><h1>Code für den Empfänger</h1><button class="knopf" id="kopie" type="button">Code kopieren</button><p id="t" role="status"></p><textarea id="code" readonly aria-label="Code" style="width:min(90vw,800px);height:50vh;font:13px/1.4 monospace"></textarea></main>
+<script>fetch('annahme.gs.txt',{cache:'no-store'}).then(r=>r.text()).then(t=>{code.value=t;kopie.onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch{code.select();document.execCommand('copy')}document.getElementById('t').textContent=`Kopiert, ${t.split('\n').length} Zeilen`}})</script></body></html>

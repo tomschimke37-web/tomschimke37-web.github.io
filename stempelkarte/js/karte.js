@@ -115,10 +115,18 @@ function karte(k, {kurz=false, voll=3, link='', stil='', bild=bildVon(k)}={}) {
 const FELD=['b','n','f','a','s','z','p','m','r','w'];
 const packen = k => FELD.map(f => encodeURIComponent(String(f==='m'&&k.m==='eigen'?'ohne':k[f]).replace('#',''))).join('~');
 function entpacken(h) {
+  const bild=/&b=([0-9a-f-]{36})$/.exec(h); if (bild) { h=h.slice(0,bild.index); const k=entpacken(h); if (k) k.bild=bild[1]; return k; }
   const v=h.split('~').map(x=>{try{return decodeURIComponent(x)}catch{return ''}}); if (v.length!==FELD.length) return null;
   const k={logo:'',foto:''}; FELD.forEach((f,i)=>k[f]=v[i]); if (!/^[0-9a-f]{6}$/i.test(k.f)||!/^[0-9a-f]{6}$/i.test(k.a)) return null;
   k.f='#'+k.f; k.a='#'+k.a; k.z=Math.min(12,Math.max(4,+k.z||10)); k.w=0; k.r='kreis'; k.n=k.n.slice(0,32); k.p=k.p.slice(0,44);
   if (!BRANCHEN[k.b]) k.b='cafe'; if (!SYMBOLE[k.s]) k.s='stern'; if (!BRANCHEN[k.m]) k.m='ohne'; return k;
+}
+
+/* Eigene Bilder einer abgeschickten Anfrage nachladen, der Link enthält dafür nur eine Kennung */
+async function holeBilder(k) {
+  if (!k.bild||!window.SK_ANNAHME) return false;
+  try { const d=await (await fetch(`${SK_ANNAHME}?b=${k.bild}`,{signal:AbortSignal.timeout(20000)})).json(), ok=u=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u||'')?u:'';
+    k.logo=ok(d.logo); if (ok(d.foto)) { k.foto=d.foto; k.m='eigen'; } return !!(k.logo||k.foto); } catch { return false; }
 }
 
 /* Konfetti in den Farben der Karte */
@@ -132,5 +140,5 @@ function konfetti(el, farben) {
   }
 }
 SYMBOLE.geschenk = UI_SYMBOLE.geschenk;
-window.SK={ZEICHEN,FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti};
+window.SK={ZEICHEN,FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,holeBilder,konfetti};
 })();

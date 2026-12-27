@@ -4,10 +4,10 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon.png">
 <link rel="stylesheet" href="css/site.css"></head>
 <body><main class="kartenseite"><h1 class="weg">Vorschau deiner Stempelkarte</h1><button class="stempelknopf" id="k" type="button"></button><p class="hinweis" id="t" aria-live="polite">Antippen zum Stempeln</p><p>Das ist eine Vorschau, noch keine echte Wallet-Karte.</p><a class="knopf" id="z" href="./#baukasten">Karte ändern</a><p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p></main>
-<script src="js/qrcode.js"></script><script src="js/symbole.js"></script><script src="js/karte.js"></script><script>
+<script src="js/annahme.js"></script><script src="js/qrcode.js"></script><script src="js/symbole.js"></script><script src="js/karte.js"></script><script>
 (()=>{const k=SK.entpacken(location.hash.slice(1))||SK.ausBranche('doener'),b=document.getElementById('k'),t=document.getElementById('t');let v=k.w;
-document.getElementById('z').href='./#'+SK.packen(k);
+document.getElementById('z').href='./#'+SK.packen(k)+(k.bild?'&b='+k.bild:'');
 const z=n=>{b.innerHTML=SK.karte(k,{voll:v,link:location.href});if(n)b.querySelector(`[data-i="${v-1}"]`).classList.add('neu')};
 b.onclick=()=>{if(v>=k.z){v=k.w;z();t.textContent='Antippen zum Stempeln';return}v++;z(true);if(v===k.z){t.textContent='Voll! Zeit für die Prämie';SK.konfetti(b,[k.f,k.a,'#d63610','#f7c325'])}else t.textContent=k.z-v===1?'Nur noch ein Stempel':`Noch ${k.z-v} Stempel`};
-document.fonts.load('700 20px "Schibsted Grotesk"').catch(()=>{}).then(()=>z());addEventListener('hashchange',()=>location.reload())})();
+document.fonts.load('700 20px "Schibsted Grotesk"').catch(()=>{}).then(()=>{z();SK.holeBilder(k).then(ja=>{if(ja)z()})});addEventListener('hashchange',()=>location.reload())})();
 </script></body></html>

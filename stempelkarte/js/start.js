@@ -1,4 +1,4 @@
-(()=>{const {FARBEN,ausBranche,karte,packen,entpacken,bildVon,esc}=SK,$=s=>document.querySelector(s);
+(()=>{const {FARBEN,ausBranche,karte,packen,entpacken,holeBilder,bildVon,esc}=SK,$=s=>document.querySelector(s);
 /* Verkauf noch aus: zurück zur Startseite */
 if(!SK_VERKAUF.an){location.replace('./'+location.hash);return}
 const k=entpacken(location.hash.slice(1))||ausBranche('cafe');
@@ -13,9 +13,9 @@ const laden=(b,name,text)=>{const a=document.createElement('a');a.download=name;
 const zeichen=(s,name)=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=SK.lesbar(k.a);x.translate(64,64);x.scale(1.5,1.5);x.fill(new Path2D(SYMBOLE[s]));c.toBlob(b=>laden(b,name,'Bild geladen'),'image/png')};
 $('#symbol').onclick=()=>zeichen(k.s,'stempelsymbol.png');
 $('#geschenk').onclick=()=>zeichen('geschenk','belohnungssymbol.png');
-if(k.logo){$('#logo').hidden=false;$('#logo').onclick=async()=>laden(await(await fetch(k.logo)).blob(),'logo.png','Logo geladen')}
+$('#logo').onclick=async()=>laden(await(await fetch(k.logo)).blob(),'logo.png','Logo geladen');
 /* Foto etwas höher als der Stempelblock: 7stamp zeigt ihn je nach Ansicht im Format 2,5 bis 3 zu 1. So fällt nur oben und unten etwas weg, nie der Streifen rechts. Foto abgedunkelt, mit Stempelkumpel am Rand */
-if(!bildVon(k))$('#foto').hidden=true;
+const knoepfe=()=>{$('#logo').hidden=!k.logo;$('#foto').hidden=!bildVon(k)};knoepfe();
 $('#foto').onclick=async()=>{try{const b=new Image();b.src=bildVon(k);await b.decode();const W=1640,H=684,c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d'),m=Math.max(W/b.naturalWidth,H/b.naturalHeight),w=b.naturalWidth*m,h=b.naturalHeight*m;
   x.drawImage(b,(W-w)/2,(H-h)/2,w,h);x.fillStyle='rgba(11,11,12,.36)';x.fillRect(0,0,W,H);const B=142,L=496,f=SK.lesbar(k.f);x.fillStyle=k.f;x.fillRect(W-B,0,B,H);
@@ -25,5 +25,6 @@ $('#foto').onclick=async()=>{try{const b=new Image();b.src=bildVon(k);await b.de
   x.fillStyle=x.strokeStyle=f;x.textBaseline='alphabetic';x.translate(W-B/2,H/2);x.rotate(-Math.PI/2);x.fillText('Stempelkumpel',l+g,px*.35);
   x.translate(l-g*.16,px*.35-px*1.08);x.scale(g/200,g/200);x.fill(new Path2D(SK.ZEICHEN[0]));x.lineWidth=16;x.lineCap='round';x.stroke(new Path2D(SK.ZEICHEN[1]));
   c.toBlob(b=>laden(b,'stempelblock.jpg','Foto geladen'),'image/jpeg',.95)}catch{sag('Das Foto ließ sich nicht laden')}};
-document.fonts.load('700 20px "Schibsted Grotesk"').catch(()=>{}).then(()=>{$('#karte').innerHTML=karte(k,{voll:3,kurz:true})});
+document.fonts.load('700 20px "Schibsted Grotesk"').catch(()=>{}).then(()=>{const z=()=>{$('#karte').innerHTML=karte(k,{voll:3,kurz:true})};z();
+  if(k.bild){sag('Bilder werden geladen');holeBilder(k).then(ja=>{if(ja){knoepfe();z()}sag(ja?'Eigene Bilder geladen':'Die eigenen Bilder ließen sich nicht laden')})}});
 })();

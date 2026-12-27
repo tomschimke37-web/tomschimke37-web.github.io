@@ -1,5 +1,5 @@
 (() => {
-const {FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,konfetti}=SK;
+const {FARBEN,BRANCHEN,PASSEND,SYMBOLNAMEN,ausBranche,bildVon,kontrast,lesbar,esc,karte,packen,entpacken,holeBilder,konfetti}=SK;
 const EMPFAENGER='stempel.kumpel@gmail.com'; // hier landen die Anfragen
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const ic=(n,q=UI_SYMBOLE)=>`<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${q[n]}"/></svg>`;
@@ -50,10 +50,10 @@ $('#karte').onclick=e=>{if(!e.target.closest('button'))return;if(voll>=k.z){voll
 
 /* Logo und Foto bleiben im Browser, sie werden nur verkleinert */
 async function einlesen(e,max,typ){const d=e.target.files[0];e.target.value='';if(!d)return'';const u=URL.createObjectURL(d);
-  try{const b=new Image();b.src=u;await b.decode();const w=b.naturalWidth||300,h=b.naturalHeight||300,s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*s);c.height=Math.max(1,h*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL(typ,.86)}
+  try{const b=new Image();b.src=u;await b.decode();const w=b.naturalWidth||300,h=b.naturalHeight||300,s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*s);c.height=Math.max(1,h*s);const x=c.getContext('2d');if(typ==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(b,0,0,c.width,c.height);return c.toDataURL(typ,.86)}
   catch{sag('Das Bild ließ sich nicht öffnen. Nimm PNG oder JPG.');return''}finally{URL.revokeObjectURL(u)}}
 $('#w-logo').onchange=async e=>{const b=await einlesen(e,320,'image/png');if(b){k.logo=b;$('#logoweg').hidden=false;zeichne()}};
-$('#w-eigen').onchange=async e=>{const b=await einlesen(e,1000,'image/jpeg');if(b){k.foto=b;k.m='eigen';felder();zeichne()}};
+$('#w-eigen').onchange=async e=>{const b=await einlesen(e,1640,'image/jpeg');if(b){k.foto=b;k.m='eigen';felder();zeichne()}};
 $('#logoweg').onclick=()=>{k.logo='';$('#logoweg').hidden=true;zeichne()};
 /* Reiter */
 const reiter=$$('.reiter button');
@@ -65,34 +65,47 @@ $('#neu').onclick=()=>{k.logo='';k.foto='';lade(k.b)};
 let st;function sag(t){const m=$('.meldezeile');m.textContent=t;m.classList.add('an');clearTimeout(st);st=setTimeout(()=>m.classList.remove('an'),2800)}
 async function kopiere(t,ok){try{await navigator.clipboard.writeText(t);sag(ok)}catch{const a=document.createElement('textarea');a.value=t;($('dialog[open]')||document.body).append(a);a.select();const j=document.execCommand('copy');a.remove();sag(j?ok:'Kopieren hat nicht geklappt. Markiere den Text von Hand.')}}
 const b64=async u=>{const b=await(await fetch(u)).blob();return new Promise(r=>{const l=new FileReader();l.onload=()=>r(l.result);l.readAsDataURL(b)})};
-$('#speichern').onclick=async()=>{try{
+async function kartenbild(){ // Karte als Bild, 960 breit
   const bv=bildVon(k),[g,bild]=await Promise.all([b64('fonts/schibsted.woff2'),bv?b64(bv):'']);
   const stil=`<style>@font-face{font-family:"Schibsted Grotesk";src:url(${g});font-weight:400 900}</style>`;
   const s=karte(k,{voll,link:link(),stil,bild}).replace('<svg ','<svg width="960" height="1224" '),b=new Image();b.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);await b.decode();await new Promise(r=>setTimeout(r,150));
   const c=document.createElement('canvas');c.width=960;c.height=1224;c.getContext('2d').drawImage(b,0,0,960,1224);
-  const a=document.createElement('a');a.download='stempelkarte.png';a.href=URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/png')));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);sag('Karte als Bild gespeichert')}catch{sag('Das Bild ließ sich nicht speichern.')}};
+  return c}
+$('#speichern').onclick=async()=>{try{const c=await kartenbild(),a=document.createElement('a');a.download='stempelkarte.png';a.href=URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/png')));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);sag('Karte als Bild gespeichert')}catch{sag('Das Bild ließ sich nicht speichern.')}};
 $('#teilen').onclick=()=>kopiere(link(),k.logo||k.m==='eigen'?'Link kopiert, ohne deine eigenen Bilder':'Link zu deiner Karte kopiert');
 const dlg=$('#anfrage');
 const farbname=()=>(Object.values(FARBEN).find(f=>f[1]===k.f&&f[2]===k.a)||[`${k.f} mit Stempeln in ${k.a}`])[0];
-const text=()=>`Hallo, ich interessiere mich für eine digitale Stempelkarte.\n\n${$('#a-name').value.trim()?'Name: '+$('#a-name').value.trim()+'\n':''}${$('#a-kontakt').value.trim()?'Erreichbar über: '+$('#a-kontakt').value.trim()+'\n':''}Laden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: All-Inclusive, 39,99 € im Monat\nStempel: ${k.z}\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?'vorhanden, schicke ich dir':'noch keins'}${k.m==='eigen'?'\nEigenes Foto: vorhanden, schicke ich dir':''}\n\nMeine Karte: ${link()}`;
+const eigene=()=>!!(k.logo||k.m==='eigen'), nachreichen='vorhanden, schicke ich dir';
+/* bid: Kennung, unter der die eigenen Bilder zum Link abgelegt sind. an: Bilder hängen an der E-Mail */
+let bid='';
+const anfragelink=mit=>link()+(mit&&eigene()?'&b='+bid:'');
+const text=(mit=false)=>`Hallo, ich interessiere mich für eine digitale Stempelkarte.\n\n${$('#a-name').value.trim()?'Name: '+$('#a-name').value.trim()+'\n':''}${$('#a-kontakt').value.trim()?'Erreichbar über: '+$('#a-kontakt').value.trim()+'\n':''}Laden: ${k.n||'noch offen'} (${BRANCHEN[k.b][0]})\nPaket: All-Inclusive, 39,99 € im Monat\nStempel: ${k.z}\nPrämie: ${k.p||'noch offen'}\nFarben: ${farbname()}\nLogo: ${k.logo?(mit?'im Anhang':nachreichen):'noch keins'}${k.m==='eigen'?'\nEigenes Foto: '+(mit?'im Anhang':nachreichen):''}\n\nMeine Karte: ${anfragelink(mit)}`;
 /* Direktversand über Web3Forms. Ohne Schlüssel öffnet sich wie bisher die E-Mail-App. */
 const SCHLUESSEL='d961645c-fcd8-49c1-81cf-5272e517f0e8',betreff=()=>'Anfrage Stempelkarte'+(k.n?': '+k.n:'');
 const maillink=()=>`mailto:${EMPFAENGER}?subject=${encodeURIComponent(betreff())}&body=${encodeURIComponent(text().replace(/\n/g,'\r\n'))}`;
-function mailtext(){$('#anfragetext').textContent=text();$('#mail').href=maillink();$('#kopie').textContent='Text kopieren'}
+function mailtext(){$('#anfragetext').textContent=text(!!SK_ANNAHME);$('#mail').href=maillink();$('#kopie').textContent='Text kopieren'}
 const fehler=t=>{$('#a-fehler').textContent=t};
 ['#a-name','#a-kontakt'].forEach(i=>$(i).oninput=()=>{$(i).removeAttribute('aria-invalid');fehler('');mailtext()});
 const knopftext=SCHLUESSEL?'Anfrage schicken':'E-Mail öffnen';$('#senden').textContent=knopftext;
 if(!SCHLUESSEL)$('#direkt').textContent='Gleich öffnet sich deine E-Mail-App mit dem fertigen Text. Tipp dort nur noch auf Senden. Dein Logo und Foto hängst du einfach an.';
-$$('[data-anfrage]').forEach(b=>b.onclick=()=>{$('#formular').hidden=false;$('#danke').hidden=true;fehler('');mailtext();dlg.showModal();dlg.scrollTop=0});
+$$('[data-anfrage]').forEach(b=>b.onclick=()=>{bid=[...crypto.getRandomValues(new Uint8Array(16))].map((x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('');$('#formular').hidden=false;$('#danke').hidden=true;fehler('');mailtext();dlg.showModal();dlg.scrollTop=0});
 $('#formular').onsubmit=async e=>{e.preventDefault();
   for(const [i,t] of [['#a-name','Trag bitte deinen Namen ein.'],['#a-kontakt','Trag bitte ein, wie ich dich erreiche.']])if(!$(i).value.trim()){$(i).setAttribute('aria-invalid','true');fehler(t);$(i).focus();return}
   if(!SCHLUESSEL){location.href=maillink();return}
   const b=$('#senden');b.disabled=true;b.textContent='Wird geschickt';fehler('');
   const kontakt=$('#a-kontakt').value.trim(),daten={access_key:SCHLUESSEL,subject:betreff(),from_name:'Stempelkumpel Webseite',message:text(),botcheck:$('#a-falle').checked};
   if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kontakt))daten.replyto=kontakt;
+  const fertig=mit=>{$('#nachreichen').hidden=mit||!eigene();$('#formular').hidden=true;$('#danke').hidden=false;dlg.scrollTop=0;$('#danke h2').focus();b.disabled=false;b.textContent=knopftext};
+  /* Zuerst mit Kartenbild, Logo und Foto über den eigenen Empfänger, sonst ohne Bilder über Web3Forms */
+  if(SK_ANNAHME)try{
+    const vorschau=await kartenbild().then(c=>c.toDataURL('image/jpeg',.85)).catch(()=>'');
+    const r=await fetch(SK_ANNAHME,{method:'POST',body:JSON.stringify({id:bid,betreff:betreff(),text:text(true),link:anfragelink(true),kontakt,falle:$('#a-falle').checked,vorschau,logo:k.logo,foto:k.m==='eigen'?k.foto:''}),signal:AbortSignal.timeout(45000)});
+    if(!(await r.json()).ok)throw 0;
+    fertig(true);return
+  }catch{}
   try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(daten),signal:AbortSignal.timeout(20000)});
     if(!r.ok||!(await r.json()).success)throw 0;
-    $('#formular').hidden=true;$('#danke').hidden=false;dlg.scrollTop=0;$('#danke h2').focus()
+    fertig(false)
   }catch{fehler('Das hat nicht geklappt. Versuch es noch einmal oder schreib mir direkt per E-Mail.')}
   b.disabled=false;b.textContent=knopftext};
 $('#fertig').onclick=()=>dlg.close();
@@ -114,7 +127,7 @@ document.fonts.load('700 20px "Schibsted Grotesk"').catch(()=>{}).then(()=>{
   $('#laeden').innerHTML=Object.keys(BRANCHEN).map((b,i)=>`<button type="button" class="kachel" data-b="${b}" ${i>7?'hidden':''}>${karte(ausBranche(b),{kurz:true,voll:[4,6,3,7,5,8,2,6][i%8]})}${BRANCHEN[b][0]}</button>`).join('');
   $$('[data-pass]').forEach((e,i)=>e.innerHTML=karte(ausBranche(e.dataset.pass),{voll:[5,3,7,4][i],link:basis}));
   const h=location.hash.slice(1),von=h.includes('~')&&entpacken(h);if(von){k=von;voll=k.w}
-  felder();zeichne();held();if(von)$('#baukasten').scrollIntoView();
+  felder();zeichne();held();if(von){$('#baukasten').scrollIntoView();holeBilder(k).then(ja=>{if(ja&&k===von){felder();zeichne()}})}
   const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!ruhig)setTimeout(()=>{if(hv===6)heldTipp()},1500);
   document.documentElement.dataset.fertig='1';
 });

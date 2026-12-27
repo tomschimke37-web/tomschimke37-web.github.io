@@ -1,0 +1,75 @@
+/* Stempelkumpel: nimmt Anfragen von der Webseite an und schickt sie mit Kartenbild, Logo und Foto ins Postfach. */
+const POSTFACH = 'stempel.kumpel@gmail.com';
+const ORDNER = 'Stempelkumpel Anfragen';
+const SEITE = 'https://tsweb-studio.de/stempelkarte/';
+const TAGE = 90; // danach kommen die Bilder in den Papierkorb
+
+/* Einmal von Hand ausführen: Rechte erteilen, Ordner anlegen, tägliches Aufräumen einschalten, Testmail */
+function einrichten() {
+  ordner();
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('aufraeumen').timeBased().everyDays(1).atHour(4).create();
+  MailApp.sendEmail(POSTFACH, 'Stempelkumpel: Empfänger ist eingerichtet', 'Alles bereit.');
+}
+
+function ordner() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('ordner');
+  if (id) { try { const o = DriveApp.getFolderById(id); if (!o.isTrashed()) return o; } catch (e) {} }
+  const neu = DriveApp.createFolder(ORDNER);
+  p.setProperty('ordner', neu.getId());
+  return neu;
+}
+
+function aufraeumen() {
+  const alt = Date.now() - TAGE * 86400000, d = ordner().getFiles();
+  while (d.hasNext()) { const f = d.next(); if (f.getDateCreated().getTime() < alt) f.setTrashed(true); }
+}
+
+const antwort = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+const kurz = (t, n) => String(t || '').slice(0, n);
+const esc = t => t.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const kennung = t => /^[0-9a-f-]{36}$/.test(String(t || '')) ? String(t) : '';
+
+function bild(daten, name) {
+  const m = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+\/=]+)$/.exec(String(daten || ''));
+  if (!m || m[2].length > 4000000) return null;
+  return Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], name + (m[1] === 'png' ? '.png' : '.jpg'));
+}
+
+function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.falle) return antwort({ ok: true });
+    const text = kurz(d.text, 4000), betreff = kurz(d.betreff, 120).replace(/[\r\n]+/g, ' ');
+    if (betreff.indexOf('Anfrage Stempelkarte') !== 0 || !text) return antwort({ ok: false });
+    const vorschau = bild(d.vorschau, 'vorschau'), logo = bild(d.logo, 'logo'), foto = bild(d.foto, 'foto');
+    const id = kennung(d.id), link = String(d.link || '').indexOf(SEITE + 'karte.html#') === 0 ? kurz(d.link, 1500) : '';
+    if (id && (logo || foto)) {
+      const o = ordner();
+      if (!o.getFilesByName(id + '.json').hasNext())
+        o.createFile(id + '.json', JSON.stringify({ logo: logo ? d.logo : '', foto: foto ? d.foto : '' }), 'application/json');
+    }
+    let html = '<div style="font:16px/1.5 Arial,sans-serif;color:#17171a">';
+    if (vorschau) html += '<p><img src="cid:vorschau" width="320" alt="Karte" style="border-radius:16px"></p>';
+    html += '<p>' + esc(text).replace(/\n/g, '<br>') + '</p>';
+    if (link) html += '<p><a href="' + esc(link) + '">Karte ansehen</a></p>';
+    if (logo || foto) html += '<p>Im Anhang: ' + [logo && 'Logo', foto && 'eigenes Foto'].filter(Boolean).join(' und ') + '</p>';
+    const mail = { to: POSTFACH, subject: betreff, body: text, htmlBody: html + '</div>', name: 'Stempelkumpel Webseite', attachments: [logo, foto].filter(Boolean) };
+    if (vorschau) mail.inlineImages = { vorschau: vorschau };
+    if (/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(String(d.kontakt || ''))) mail.replyTo = kurz(d.kontakt, 80);
+    MailApp.sendEmail(mail);
+    return antwort({ ok: true });
+  } catch (err) {
+    console.error(err);
+    return antwort({ ok: false });
+  }
+}
+
+/* Liefert Logo und Foto für die Kartenvorschau */
+function doGet(e) {
+  const id = kennung(e.parameter.b);
+  if (!id) return antwort({ bereit: true });
+  const d = ordner().getFilesByName(id + '.json');
+  while (d.hasNext()) { const f = d.next(); if (!f.isTrashed()) return antwort(JSON.parse(f.getBlob().getDataAsString())); }
+  return antwort({});
+}
