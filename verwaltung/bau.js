@@ -14,16 +14,16 @@ const uhr=t=>{const [h,m]=t.split(':');return +h+(m==='00'?'':':'+m)};
 const zeit=z=>z.length?z.map(([a,b])=>`${uhr(a)} bis ${uhr(b)}`).join(' und ')+' Uhr':'geschlossen';
 export function tageGruppen(Z){const G=[];Z.forEach((z,i)=>{const k=JSON.stringify(z),l=G[G.length-1];if(l&&l.k===k)l.bis=i;else G.push({k,von:i,bis:i,z})});return G.map(g=>({tage:g.von===g.bis?TAGE[g.von]:g.bis===g.von+1?`${TAGE[g.von]} und ${TAGE[g.bis]}`:`${TAGE[g.von]} bis ${TAGE[g.bis]}`,zeit:zeit(g.z)}))}
 export function baue(V,I,opt={}){
-  const M=new Map(I.leistungen.map(l=>[l.id,l])),tag=opt.heute||heute(),A=I.angebote.filter(a=>a.an&&(!a.bis||a.bis>=tag));
-  const ids=s=>s.split(',').map(x=>M.get(x)).filter(Boolean),imB=b=>I.leistungen.filter(l=>l.b.includes(b));
+  const M=new Map(I.leistungen.map(l=>[l.id,l])),offen=I.leistungen.filter(l=>!V.nurRechner?.includes(l.id)),tag=opt.heute||heute(),A=I.angebote.filter(a=>a.an&&(!a.bis||a.bis>=tag));
+  const ids=s=>s.split(',').map(x=>M.get(x)).filter(Boolean),imB=b=>offen.filter(l=>l.b.includes(b));
   const min=L=>L.length?euro(Math.min(...L.map(l=>l.preis))):'';
   const bild=n=>({...V.bilder[n],...(I.bilder[n]||{})});
-  const F={p:a=>euro(M.get(a)?.preis??0),n:a=>String(M.get(a)?.preis??0),d:a=>esc(dauer(M.get(a)?.dauer)),ab:a=>{const L=imB(a),H=L.filter(l=>!l.neben);return min(H.length?H:L)},min:a=>min(ids(a)),max:()=>euro(Math.max(0,...I.leistungen.map(l=>l.preis))),summe:a=>euro(ids(a).reduce((s,l)=>s+l.preis,0)),zahl:a=>String(a?imB(a).filter(l=>!l.neben).length:I.leistungen.length),
+  const F={p:a=>euro(M.get(a)?.preis??0),n:a=>String(M.get(a)?.preis??0),d:a=>esc(dauer(M.get(a)?.dauer)),ab:a=>{const L=imB(a),H=L.filter(l=>!l.neben);return min(H.length?H:L)},min:a=>min(ids(a)),max:()=>euro(Math.max(0,...I.leistungen.map(l=>l.preis))),summe:a=>euro(ids(a).reduce((s,l)=>s+l.preis,0)),zahl:a=>String(a?imB(a).filter(l=>!l.neben).length:offen.length),
     b:a=>{const n=bild(a).src;return opt.bild?.(n)||n},bw:a=>bild(a).w,bh:a=>bild(a).h,
     zeitenld:()=>JSON.stringify(I.zeiten.flatMap((z,i)=>z.map(([a,b])=>({"@type":"OpeningHoursSpecification",dayOfWeek:LD[i],opens:a,closes:b}))))};
   const zeilen=(kopf,z)=>{const o={},fl=new Set;kopf.trim().split(/\s+/).forEach(t=>{const i=t.indexOf('=');i<0?fl.add(t):o[t.slice(0,i)]=t.slice(i+1)});
     let L;if(fl.has('angebote'))L=A.map(a=>({...a,datum:datum(a.bis)}));else if(fl.has('zeiten'))L=tageGruppen(I.zeiten);
-    else{L=o.ids?ids(o.ids):o.b?imB(o.b):o.h?I.leistungen.filter(l=>l.b[0]===o.h):I.leistungen;if(o.ohne)L=L.filter(l=>!o.ohne.split(',').some(x=>l[x]));if(o.mit)L=L.filter(l=>l[o.mit]);
+    else{L=o.ids?ids(o.ids):o.b?imB(o.b):o.h?offen.filter(l=>l.b[0]===o.h):offen;if(o.ohne)L=L.filter(l=>!o.ohne.split(',').some(x=>l[x]));if(o.mit)L=L.filter(l=>l[o.mit]);
       if(o.ids&&o.b){const n=o.ids.split(',').length;for(const l of imB(o.b)){if(L.length>=n)break;if(!L.includes(l)&&!l.neben)L.push(l)}}
       if(V.sortiert==='preis')L=[...L].sort((x,y)=>y.preis-x.preis);
       const vor=(o.an||'').split(',');L=L.map(l=>({...l,zeit:dauer(l.dauer),euro:(l.ab?'ab ':'')+euro(l.preis),an:vor.includes(l.id)?'1':''}))}

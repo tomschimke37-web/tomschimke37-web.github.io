@@ -1,4 +1,4 @@
-import{baue,pruefe,euro,dauer,esc,TAGE,tageGruppen,heute}from'./bau.js?v=226b507b';import*as E from'./einstellungen.js?v=226b507b';
+import{baue,pruefe,euro,dauer,esc,TAGE,tageGruppen,heute}from'./bau.js?v=8fc6f0b9';import*as E from'./einstellungen.js?v=8fc6f0b9';
 // Studios aus NETZ speichern direkt in ihre eigene Website, alle anderen beim gemeinsamen Dienst oder im Testmodus
 let DIENST,EIGEN;const waehle=s=>{const n=Object.hasOwn(E.NETZ||{},s||'')?E.NETZ[s]:'';DIENST=n?n+'verwaltung/dienst?weg=':E.DIENST;EIGEN=n?'netz':E.EIGEN};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],app=$('#app'),kopie=x=>JSON.parse(JSON.stringify(x));
@@ -37,7 +37,7 @@ const entwurf=()=>`entwurf:${EIGEN==='netz'?'netz:':''}${sitz.studio}`;
 async function lade(){const r=await API.inhalt();V=r.vorlage;O=r.inhalt;info=r;info.probe=r.probeBilder||{};I=kopie(O);N={};const e=lager.lies(entwurf());if(e&&e.nr===O.nr&&e.inhalt){I=e.inhalt;N=e.bilder||{};if(aenderungen().length)melde('Deine letzten Änderungen sind noch da.')}else lager.weg(entwurf());
   document.documentElement.style.setProperty('--marke',V.farbe);document.title=info.name+' bearbeiten';rahmen()}
 const merke=()=>{if(aenderungen().length)lager.setz(entwurf(),{nr:O.nr,inhalt:I,bilder:N})||lager.setz(entwurf(),{nr:O.nr,inhalt:{...I,bilder:O.bilder},bilder:{}});else lager.weg(entwurf());leiste()};
-const klein=l=>[l.ab&&'ab-Preis',dauer(l.dauer),l.info].filter(Boolean).join(', ');const berName=id=>V.bereiche.find(b=>b.id===id)?.name,klar=p=>p===''||p==null||!isFinite(p)?'ohne Preis':euro(p)+' €';
+const klein=l=>[V.nurRechner?.includes(l.id)&&'nur im Preisrechner',l.ab&&'ab-Preis',dauer(l.dauer),l.info].filter(Boolean).join(', ');const berName=id=>V.bereiche.find(b=>b.id===id)?.name,klar=p=>p===''||p==null||!isFinite(p)?'ohne Preis':euro(p)+' €';
 const zeitText=Z=>tageGruppen(Z).map(g=>`${g.tage} ${g.zeit}`).join(', ');
 function aenderungen(){const L=[],alt=new Map(O.leistungen.map(l=>[l.id,l])),neu=new Set(I.leistungen.map(l=>l.id));
   for(const l of I.leistungen){const a=alt.get(l.id),n=l.name||'Ohne Namen';if(!a){L.push(`Neu: ${n}, ${klar(l.preis)}`);continue}if(+a.preis!==+l.preis||l.preis==='')L.push(`${n}: ${klar(a.preis)} wird ${klar(l.preis)}`);if(a.name!==l.name)L.push(`„${a.name}“ heißt jetzt „${n}“`);if(a.dauer!==l.dauer)L.push(`${n}: Dauer ${dauer(a.dauer)||'offen'} wird ${dauer(l.dauer)||'offen'}`);if(!a.ab!==!l.ab)L.push(`${n}: ${l.ab?'Preis gilt jetzt als ab-Preis':'Preis ist jetzt ein fester Preis'}`);if((a.info||'')!==(l.info||''))L.push(`${n}: Zusatz geändert`);if(a.b.join()!==l.b.join())L.push(`${n}: steht jetzt bei ${l.b.map(berName).join(' und ')||'keinem Bereich'}`)}
