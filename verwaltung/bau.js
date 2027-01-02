@@ -25,6 +25,7 @@ export function baue(V,I,opt={}){
     let L;if(fl.has('angebote'))L=A.map(a=>({...a,datum:datum(a.bis)}));else if(fl.has('zeiten'))L=tageGruppen(I.zeiten);
     else{L=o.ids?ids(o.ids):o.b?imB(o.b):o.h?I.leistungen.filter(l=>l.b[0]===o.h):I.leistungen;if(o.ohne)L=L.filter(l=>!o.ohne.split(',').some(x=>l[x]));if(o.mit)L=L.filter(l=>l[o.mit]);
       if(o.ids&&o.b){const n=o.ids.split(',').length;for(const l of imB(o.b)){if(L.length>=n)break;if(!L.includes(l)&&!l.neben)L.push(l)}}
+      if(V.sortiert==='preis')L=[...L].sort((x,y)=>y.preis-x.preis);
       const vor=(o.an||'').split(',');L=L.map(l=>({...l,zeit:dauer(l.dauer),euro:(l.ab?'ab ':'')+euro(l.preis),an:vor.includes(l.id)?'1':''}))}
     const e=fl.has('json')?js:esc;return L.map(l=>z.replace(/\{\?(\w+)\}([\s\S]*?)\{\/\1\}/g,(_,k,t)=>l[k]?t:'').replace(/\{(\w+)\}/g,(_,k)=>e(l[k]))).join(fl.has('json')?',':'')};
   // Ein Durchlauf: Text aus dem Studio wird direkt angehaengt und nie noch einmal als Platzhalter gelesen
